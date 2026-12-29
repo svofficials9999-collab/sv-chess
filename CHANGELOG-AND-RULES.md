@@ -2,6 +2,50 @@
 
 Live: https://svofficials9999-collab.github.io/sv-chess/
 
+## 2.5.7 - dead settings rows removed (cache sv-chess-v62)
+
+- Removed the "Lighting" and "Movement" rows from Themes & Settings. Neither changed anything on
+  the 2D board, so they were dead controls.
+- "3D environment" stays: it still changes the page background behind the board.
+- No change to the board, the piece sets or the game itself.
+
+## 2.5.6 - settings panel opens again, cache v61
+
+- Fixed Themes & Settings failing to open: the panel built itself and then threw while wiring a
+  handler to the Rendering dropdown that 2.5.4 had removed. It now opens normally.
+
+## 2.5.5 - restore settings, piece sets and the in-game bar, cache v60
+
+- Fixed a syntax error in enhancements.js introduced in 2.5.4 that stopped the whole file from
+  running. On 2.5.4 the site had no Settings screen, no piece-set picker, no in-game
+  Pause / Fullscreen / Settings bar and no save-and-resume. All of it works again.
+- The board was never affected, because the board is drawn by the main page.
+
+## 2.5.4 - 3D removed from the product, cache v59
+
+- The board is forced to the flat 2D view on every device, whatever was saved before.
+- The Rendering / 3D choice is deleted from Settings, not hidden. Until the 3D board can draw the
+  pieces properly, there is nothing to choose.
+- royal3d.js is no longer loaded at all and is out of the offline cache list.
+- Six piece sets, the picker, the artwork, the Telugu labels, sound and layout are unchanged.
+
+## 2.5.3 - 2D board is the default, cache v57
+
+- Reverted the 2.5.2 3D changes: the 3D board drew two large black and grey rectangles on phones.
+- The flat 2D board is now the default on every device, full width with the coordinates inside the
+  playing area.
+
+## 2.5.2 - 3D board attempt (withdrawn)
+
+- Tried a 3D board view. It drew the pieces as flat grey ovals on phones and was withdrawn in
+  2.5.3. Do not re-enable until the 3D piece rendering is fixed and tested on a phone.
+
+## 2.5.1 - pieces no longer drawn twice, cache v54
+
+- Fixed pieces being drawn twice on the same square, which doubled the shadows and made the board
+  look muddy.
+- Tapping a square now clears the previous piece image before drawing the new one.
+
 ## 2.5.0 - six selectable piece sets, rebuilt artwork (cache sv-chess-v53)
 
 - All pieces rebuilt from scratch as new photorealistic 3D renders: polished metal with real
