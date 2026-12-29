@@ -166,7 +166,7 @@ var SPH={p:0.88,n:1.25,b:1.16,r:1.04,q:1.22,k:1.35};
 function loadSprites(){
   if(window.__rvNoSprite)return;
   ['wp','wn','wb','wr','wq','wk','bp','bn','bb','br','bq','bk'].forEach(function(k){
-    var t=new THREE.TextureLoader().load(PIECE_PREFIX+k+'.webp',
+    var t=new THREE.TextureLoader().load('pieces/'+PIECE_PREFIX+k+'.webp',
       function(){SPR[k].__ok=true;if(lastState&&RV3.ready)RV3.sync(lastState)},
       undefined,
       function(){sprFailed[k]=true});
@@ -176,12 +176,12 @@ function loadSprites(){
 function createPiece(type,color){
   var grp=new THREE.Group();
   var code=(color==='w'?'w':'b')+type;
-  var qh=0.95,qw=qh*1.55;
+  var qh=512.0/318.5;
   var tex=SPR[code];
   if(tex&&!sprFailed[code]){
     var mat=new THREE.MeshBasicMaterial({map:tex,transparent:true,alphaTest:0.5,side:THREE.DoubleSide,depthWrite:true});
-    var q=new THREE.Mesh(new THREE.PlaneGeometry(qw,qh),mat);
-    q.position.set(0,qh/2,0.5);q.userData.sprite=true;
+    var q=new THREE.Mesh(new THREE.PlaneGeometry(qh,qh),mat);
+    q.position.set(0,qh/2-0.044,0);q.userData.sprite=true;
     grp.add(q);
   }else{
     var om=outline();
@@ -194,7 +194,7 @@ function createPiece(type,color){
     });
   }
   var sh=window.__rvNoShadow?new THREE.Group():new THREE.Mesh(new THREE.PlaneGeometry(0.56,0.56),new THREE.MeshBasicMaterial({map:contactTexture(),transparent:true,opacity:0.9,depthWrite:false,color:0x000000}));
-  sh.rotation.x=-Math.PI/2;sh.position.set(0,0.006,0.34);sh.renderOrder=1;sh.userData.fixed=true;
+  sh.rotation.x=-Math.PI/2;sh.position.y=0.006;sh.renderOrder=1;sh.userData.fixed=true;
   grp.add(sh);
   grp.userData={type:type,color:color};
   return grp;
@@ -205,7 +205,7 @@ function init(){
   scene=new THREE.Scene();
   scene.background=new THREE.Color(0x0b0b10);
   scene.fog=new THREE.Fog(0x0b0b10,16,30);
-  var S=4.21,camH=12; /* half-extent: straight top-down, board fills the width; extra head-room only above rank 8 */
+  var S=5.14,camH=12; /* half-extent: board fills the width, head-room above the back rank for upright pieces */
   if(window.__rvView==='tilt'){
     TILT=true;var EL=Number(window.__rvEl||54)*Math.PI/180,D=18;
     S=Number(window.__rvS2||4.55);
@@ -220,7 +220,6 @@ function init(){
     camera.lookAt(0,0,0);
   }
   window.__rvS=S;
-  try{var _bw=document.getElementById('boardwrap');if(_bw){_bw.style.aspectRatio='1 / 1.081';coordOverlay(_bw);}}catch(e){}
   raycaster=new THREE.Raycaster();
   planeY0=new THREE.Plane(new THREE.Vector3(0,1,0),0);
 
@@ -286,25 +285,12 @@ function applyProj(){
   camera.projectionMatrix.multiply(obliqueM);
   camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();
 }
-function coordOverlay(w){
-  if(!w||document.getElementById('rv3d-coords'))return;
-  var ov=document.createElement('div');ov.id='rv3d-coords';
-  ov.style.cssText='position:absolute;left:2.5%;right:2.5%;top:11%;bottom:1.1%;pointer-events:none;z-index:3;display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(8,1fr)';
-  var h='';
-  for(var r=8;r>=1;r--)for(var f=0;f<8;f++){
-    h+='<div style="position:relative">';
-    if(f===0)h+='<span style="position:absolute;left:2px;top:0;font:700 11px/1 system-ui,sans-serif;color:#e3c06a;text-shadow:0 1px 2px #000a">'+r+'</span>';
-    if(r===1)h+='<span style="position:absolute;right:2px;bottom:0;font:700 11px/1 system-ui,sans-serif;color:#e3c06a;text-shadow:0 1px 2px #000a">'+'abcdefgh'[f]+'</span>';
-    h+='</div>';
-  }
-  ov.innerHTML=h;w.appendChild(ov);
-}
 function resize(){
   if(!renderer||!containerEl)return;
   var w=containerEl.clientWidth||300,h=containerEl.clientHeight||300;
   renderer.setSize(w,h,false);
-  var S=window.__rvS||4.21,a=w/h;
-  camera.left=-S;camera.right=S;camera.top=S*1.19;camera.bottom=-S*0.975;
+  var S=window.__rvS||5.14,a=w/h;
+  camera.left=-S*a;camera.right=S*a;camera.top=S;camera.bottom=-S;
   applyProj();
 }
 function applyOrient(){
