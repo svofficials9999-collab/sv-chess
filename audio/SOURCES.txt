@@ -7,3 +7,8 @@ Software/games free-with-credit table: https://www.scottbuckley.com.au/library/l
 Changes: full original track transcoded from source MP3 to 96kbps MP3 for mobile download size. No musical edits. Player repeats at end only while enabled.
 Selected by the app owner on 24 October 2026 after hearing this track.
 No composer endorsement implied. No standalone audio resale, music-streaming redistribution or Content-ID registration. Music remains under its own CC BY 4.0 licence; app code does not change that licence. Video use requires creator credit in YouTube descriptions; automated claims may need release.
+
+audio/move.mp3 - wooden chess piece set down on a board (the move sound).
+Generated for this app on 29 December 2026 by modal synthesis (damped resonances plus a short noise
+transient and a little wood diffusion), rendered here, not sampled or downloaded from anyone.
+No third-party recording, no licence needed, no attribution required. 0.19 s, mono, 64 kbps MP3, 2.3 KB.
