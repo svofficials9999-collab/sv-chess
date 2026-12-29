@@ -2,6 +2,21 @@
 
 Live: https://svofficials9999-collab.github.io/sv-chess/
 
+## 2.4.0 - realistic Staunton piece set (cache sv-chess-v52)
+
+- Every piece is now a real 3D render, lit once and stood upright on the board, instead of a
+  sheared 3D solid. In the straight top-down view the upright images stay undistorted, so the
+  pieces finally read as chess pieces and not as candles.
+- Six unmistakable silhouettes: king with a cross, queen with a pointed crown, bishop with a
+  tall mitre and slash, rook as a crenellated tower, knight as a horse head (muzzle, ears,
+  serrated mane, eye), pawn as a ball on a short neck.
+- Ivory is a solid cream body with a dark rim; ebony is solid dark. No glow, no transparency.
+- Small, dark contact shadow tight under each base.
+- Piece images regenerated in pieces/*.png (used by the 3D board, the 2D fallback, the guide,
+  captured trays, the promotion picker and the training board).
+- Board colours, themes, sizes, rules, move dots, highlights, sounds, controls, both player
+  modes and Telugu mode are unchanged. Creator credit, guide and Telugu toggle kept.
+
 ## v1.4.0 (2026-10-23)
 - REVIEW FIX (main rejected the v1.3.1 overhead look: converging sides + pieces as round
   tops): replaced the perspective camera with an OBLIQUE orthographic projection (top camera
