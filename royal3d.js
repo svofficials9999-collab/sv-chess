@@ -41,7 +41,9 @@
     /* keep the profile in the x-y plane: the shear leans it toward the camera, so the
        horse head is the face you see from above (rotating it edge-on made a plain bar) */
     ex.scale(1.06, 1.22, 1.0);
-    ex.translate(0, 0.090, 0);
+    ex.translate(0, -0.28, 0);
+    ex.rotateX(0.42);
+    ex.translate(0, 0.370, 0);
     return ex;
   }
   var geoCache = {};
