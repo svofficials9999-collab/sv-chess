@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>ROYAL CHESS</title>
-<meta name="app-version" content="2.6.1">
+<meta name="app-version" content="2.7.0">
 <meta name="theme-color" content="#191307">
 <meta name="description" content="ROYAL CHESS - a luxury free chess game. Play 2 players on one phone or against the computer at 5 levels up to Expert. English + Telugu. Created by D. Srinivas.">
 <meta property="og:title" content="ROYAL CHESS - Free Luxury Chess">
@@ -59,12 +59,14 @@ body{background:radial-gradient(circle at 20% 0,#3d2f10 0,#191307 55%,#0d0a05 10
 .clock.low{border-color:#ff3355;color:#ff8899;animation:pulse 1s infinite}
 @keyframes pulse{50%{box-shadow:0 0 16px #ff3355aa}}
 #boardwrap{position:relative;width:100%;max-width:520px;margin:2px auto;border-radius:10px;overflow:hidden;box-shadow:0 4px 24px #000c,0 0 18px #c9a22744;border:2px solid #c9a227}
+#boardwrap::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:3;background:linear-gradient(118deg,rgba(255,255,255,0) 34%,rgba(255,255,255,.10) 45%,rgba(255,255,255,.035) 53%,rgba(255,255,255,0) 63%),radial-gradient(120% 60% at 22% 4%,rgba(255,255,255,.10),rgba(255,255,255,0) 62%)}
+body.rv3d #boardwrap::after{display:none}
 #board{display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(8,1fr);width:100%;aspect-ratio:1;touch-action:manipulation;user-select:none;-webkit-user-select:none}
-#board3d{position:absolute;inset:0;display:none;z-index:2;touch-action:none}
+#board3d{position:absolute;inset:0;display:none;z-index:2;touch-action:none;background:radial-gradient(ellipse at 50% 42%,#1b1710 0%,#0e0b06 70%,#080604 100%)}
 #board3d.on{display:block}
 #board3d canvas{display:block;width:100%;height:100%;border-radius:7px}
 body.rv3d #board{visibility:hidden}
-body.rv3d #boardwrap{aspect-ratio:1}
+body.rv3d #boardwrap{aspect-ratio:1/1.18}
 body.rv3d #board{position:absolute;inset:0}
 .sq{position:relative;display:flex;align-items:center;justify-content:center}
 .blast{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:6}
@@ -77,9 +79,9 @@ body.rv3d #board{position:absolute;inset:0}
 .confetti-layer{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:60}
 .confetti-p{position:absolute;top:-16px;width:9px;height:13px;opacity:.95;animation-name:confFall;animation-timing-function:linear;animation-fill-mode:forwards}
 @keyframes confFall{to{transform:translateY(var(--fallH,800px)) rotate(560deg)}}
-.sq.l{background:linear-gradient(145deg,#f5efdf,#e8dfc9)}.sq.d{background:linear-gradient(145deg,#2b7b61,#1e624c)}
+.sq.l{background:linear-gradient(145deg,#fffdf4 0%,#f3ead4 46%,#e2d7ba 100%)}.sq.d{background:linear-gradient(145deg,#15805f 0%,#0a4b39 52%,#06382b 100%)}
 .sq svg{width:92%;height:92%;pointer-events:none;filter:drop-shadow(0 2px 2px #0006)}
-.sq .pimg{position:absolute;left:50%;bottom:.5%;height:99%;width:auto;max-width:none;transform:translateX(-50%) scaleX(1.5);transform-origin:bottom center;object-fit:contain;pointer-events:none;filter:drop-shadow(0 1px 2px #0004)}
+.sq .pimg{position:absolute;left:50%;bottom:.5%;height:99%;width:auto;max-width:none;transform:translateX(-50%) scaleX(1.04);transform-origin:bottom center;object-fit:contain;pointer-events:none;filter:drop-shadow(0 1px 2px #0005)}
 .sq.sel{box-shadow:inset 0 0 0 4px #ffd600cc}
 .sq.last{box-shadow:inset 0 0 0 100px #ffe68088}
 .sq.check{background:radial-gradient(circle,#ff3355 0%,#ff335588 45%,#2c251a 80%)}
@@ -127,7 +129,7 @@ html[lang=te] #scr-home .card b{letter-spacing:0;line-height:1.55}
 .small{font-size:13px;color:#cbb37a}
 a{color:#e6c25a}
 input.txt{width:100%;border:1.5px solid #6b5a2a;background:#1a1408;color:#fff;border-radius:12px;padding:10px 12px;font:inherit;font-size:16px}
-#installbtn{position:fixed;right:16px;bottom:16px;width:58px;height:58px;border-radius:50%;border:2.5px solid #e6c25a;background:linear-gradient(135deg,#3d2f10,#241a06);color:#fff;font-size:24px;z-index:40;box-shadow:0 0 18px #e6c25a88;display:none;cursor:pointer}
+#installbtn{display:none!important;position:fixed;right:16px;bottom:16px;width:58px;height:58px;border-radius:50%;border:2.5px solid #e6c25a;background:linear-gradient(135deg,#3d2f10,#241a06);color:#fff;font-size:24px;z-index:40;box-shadow:0 0 18px #e6c25a88;display:none;cursor:pointer}
 #installbtn:active{transform:scale(.9);box-shadow:inset 0 0 12px #000a}
 .guide h4{margin:14px 0 4px;color:#ffd600}
 .guide p{margin:4px 0;font-size:14.5px}
@@ -137,6 +139,10 @@ input.txt{width:100%;border:1.5px solid #6b5a2a;background:#1a1408;color:#fff;bo
 .piece-row div{font-size:14px}
 .flag{font-size:11px;color:#b09a5e;text-align:center;margin-top:14px}
 
+/* ===== 2.7.0: download button, clear shiny board ===== */
+#scr-home .dlcard{border:2px solid #ffd66a;background:linear-gradient(135deg,#544111,#2a1f07 60%,#3a2a0a);box-shadow:0 0 20px #ffd66a66,inset 0 0 0 1px #ffe9a8,0 3px 0 #6b5220}
+#scr-home .dlcard b{color:#ffe9a8;font-size:17px;text-shadow:0 0 10px #ffd66a66}
+#scr-home .dlcard:active{transform:translateY(2px);box-shadow:0 0 12px #ffd66a66,inset 0 0 0 1px #ffe9a8}
 /* ===== 2.6.0: premium fonts, 3D-depth board, neon selection, capture blast ===== */
 :root{--f-body:"Manrope","Noto Sans Telugu",system-ui,-apple-system,Roboto,sans-serif;--f-disp:"Cinzel","Noto Serif Telugu",Georgia,"Times New Roman",serif}
 body{font-family:var(--f-body)}
@@ -361,6 +367,7 @@ html[lang=te] h1.app{font-size:24px}
       <div class="st" data-i18n="tagline">World class chess, free for everyone</div>
     </div>
   </div>
+  <button class="card dlcard" id="m-install"><b>&#11015; <span data-i18n="dl">Download app</span></b><small data-i18n="dl_d">Put ROYAL CHESS on this phone - one tap to open, works offline</small></button>
   <button class="card" id="m-2p"><b>&#128101; <span data-i18n="two_players">Two Players</span></b><small data-i18n="two_players_d">Play with a friend on this same phone, with clocks</small></button>
   <button class="card" id="m-cpu"><b>&#129302; <span data-i18n="vs_cpu">Play vs Computer</span></b><small data-i18n="vs_cpu_d">8 levels, from Beginner to World Class</small></button>
   <button class="card" id="m-net"><b>&#128225; <span data-i18n="net">Two Phones</span></b><small data-i18n="net_d">Play a friend on another phone - free, no sign-up</small></button>
@@ -480,7 +487,7 @@ html[lang=te] h1.app{font-size:24px}
   <div class="me-ring"><img src="assets/me.jpg" alt="D. Srinivas"></div>
   <div class="creator" data-i18n="created">Created by D. Srinivas</div>
   <img class="alogo" src="assets/logo.png" alt="SV PRIME">
-  <p class="small" style="text-align:center">ROYAL CHESS <span data-i18n="ver">version</span> 2.6.1</p>
+  <p class="small" style="text-align:center">ROYAL CHESS <span data-i18n="ver">version</span> 2.7.0</p>
   <span class="lbl" data-i18n="suggest">Suggestion box</span>
   <p class="small" data-i18n="suggest_d">Only the creator can change this app. Have an idea? Send it here:</p>
   <button class="btn" id="suggestbtn">&#9993; <span data-i18n="suggest_btn">Send a suggestion</span></button>
@@ -496,6 +503,13 @@ html[lang=te] h1.app{font-size:24px}
 <div class="modal" id="promo" style="display:none"><div class="box">
   <h3 data-i18n="promote">Choose promotion</h3>
   <div class="prow" id="promo-row"></div>
+</div></div>
+
+<!-- install help -->
+<div class="modal" id="dlhelp" style="display:none"><div class="box">
+  <h3 data-i18n="dl_title">Install ROYAL CHESS</h3>
+  <p class="small" id="dlhelp-body"></p>
+  <div class="prow"><button class="btn g" id="dlhelp-ok" style="width:70%" data-i18n="dl_ok">Got it</button></div>
 </div></div>
 
 <!-- confirm modal -->
@@ -521,8 +535,8 @@ html[lang=te] h1.app{font-size:24px}
 "use strict";
 /* ============ i18n ============ */
 const I18N={
-en:{appname:"ROYAL CHESS",tagline:"A luxury chess experience, free for everyone",two_players:"Two Players",two_players_d:"Play with a friend on this same phone, with clocks",vs_cpu:"Play vs Computer",vs_cpu_d:"5 levels, from Beginner to Expert",resume:"Resume Game",resume_d:"Continue your unfinished game",guide:"Game Guide",guide_d:"How to play chess, rules and tips",about:"About",about_d:"Creator, version and credits",setup2:"Two Players Setup",setupc:"Computer Game Setup",names:"Player names (optional)",level:"Computer level",youplay:"You play as",white:"White",black:"Black",random:"Random",clock:"Clock per player",no_clock:"No clock",min:"min",flip:"Auto-flip board each turn",start:"Start Game",undo:"Undo",draw:"Draw",resign:"Resign",new:"New",thinking:"Computer thinking...",promote:"Choose promotion",created:"Created by D. Srinivas",ver:"version",suggest:"Suggestion box",suggest_d:"Only the creator can change this app. Have an idea? Send it here:",suggest_btn:"Send a suggestion",credits:"Credits and licences",credits_d:"Chess engine: Stockfish 10 (GPL, Chess.com / nmrugg stockfish.js). Rules library: chess.js (MIT, Jeff Hlywa). 3D pieces and piece images rendered for ROYAL CHESS. Fallback piece artwork: Colin M. L. Burnett, CC BY-SA 3.0 / GFDL, via Wikimedia Commons. All free and open.",madewith:"Free forever. No ads. No sign-up.",home:"Home",rematch:"\u27F3 Rematch",white_turn:"White to move",black_turn:"Black to move",your_turn:"Your turn",check:"Check!",checkmate:"Checkmate",stalemate:"Stalemate",draw_by:"Draw",wins:"wins",you_win:"You win!",you_lose:"Computer wins",flag:"Time over",insufficient:"Not enough material to mate",fifty:"50-move rule",threefold:"Same position 3 times",seventyfive:"75-move rule (automatic)",fivefold:"Same position 5 times (automatic)",claimed:"Draw claimed",agreement:"Draw agreed",offered:"offers a draw. Accept?",accept:"Accept",decline:"Decline",yes:"Yes",no:"No",resign_q:"Resign this game?",leave_q:"Leave this game? Your progress on this board stays until you start a new one.",new_q:"Abandon this game and set up a new one?",offline_eng:"Offline engine mode",undo_done:"Move taken back",draw_no:"Computer declines the draw",hint:"Hint",theme:"Board theme",view:"Board view",sound_on:"Sound on",net:"Two Phones",net_d:"Beta: play a friend on another phone - free, no sign-up; different-network play not yet verified",net_title:"Play on Two Phones",net_how:"No sign-up, no server. One player creates a game code, the other joins with it - send the codes in WhatsApp. Moves then go directly phone to phone.",net_note:"Beta: not yet verified between two phones on different networks. Works best on the same Wi-Fi. On different networks, phones may need the free Google STUN helper below, and some mobile networks can still block direct play. The codes contain your phone's network address - send them only to your friend in a private chat, never post them publicly.",net_stun:"Different networks: allow the free Google STUN helper (Google sees your phone's IP address only to connect the two phones; moves are never sent to Google)",net_host:"Player 1: create a game",net_create:"1. Create game code",net_copy:"Copy code",net_paste_reply:"Paste your friend's reply code here",net_connect:"3. Connect and start",net_guest:"Player 2: join a game",net_paste_code:"Paste the game code from Player 1 here",net_join:"2. Make reply code",net_copy2:"Copy reply code",net_wait:"Game starts as soon as Player 1 connects.",friend_left:"Friend left the game",draw_declined:"Draw declined",offered_net:"Draw offered - waiting for friend",you_2p:"You",friend:"Friend",sound_off:"Sound off",howto:"Tap a piece - it glows and dots show where it can go. Tap a dot to move it."},
-te:{appname:"ROYAL CHESS",tagline:"విలాసవంతమైన చదరంగ అనుభూతి, అందరికీ ఉచితం",two_players:"ఇద్దరు ఆటగాళ్ళు",two_players_d:"ఇదే ఫోన్ లో స్నేహితుడితో గడియారంతో ఆడండి",vs_cpu:"కంప్యూటర్ తో ఆట",vs_cpu_d:"5 స్థాయిలు - బిగినర్ నుండి ఎక్స్ పర్ట్ వరకు",resume:"ఆట కొనసాగించండి",resume_d:"మీ అసంపూర్తి ఆటను కొనసాగించండి",guide:"గేమ్ గైడ్",guide_d:"చదరంగం ఎలా ఆడాలి, నియమాలు, చిట్కాలు",about:"గురించి",about_d:"సృష్టికర్త, వెర్షన్, క్రెడిట్స్",setup2:"ఇద్దరు ఆటగాళ్ళ సెటప్",setupc:"కంప్యూటర్ ఆట సెటప్",names:"ఆటగాళ్ళ పేర్లు (ఐచ్ఛికం)",level:"కంప్యూటర్ స్థాయి",youplay:"మీరు ఆడేది",white:"తెలుపు",black:"నలుపు",random:"యాదృచ్ఛికం",clock:"ప్రతి ఆటగాడికి గడియారం",no_clock:"గడియారం లేదు",min:"నిమి",flip:"ప్రతి వంతుకు బోర్డు తిప్పు",start:"ఆట ప్రారంభించండి",undo:"వెనక్కి",draw:"డ్రా",resign:"ఓటమి అంగీకారం",new:"కొత్తది",thinking:"కంప్యూటర్ ఆలోచిస్తోంది...",promote:"ప్రమోషన్ ఎంచుకోండి",created:"సృష్టించినవారు: డి. శ్రీనివాస్",ver:"వెర్షన్",suggest:"సూచనల పెట్టె",suggest_d:"ఈ యాప్ ను సృష్టికర్త మాత్రమే మార్చగలరు. మీ ఆలోచన ఇక్కడ పంపండి:",suggest_btn:"సూచన పంపండి",credits:"క్రెడిట్స్ మరియు లైసెన్సులు",credits_d:"చెస్ ఇంజిన్: Stockfish 10 (GPL, Chess.com / nmrugg stockfish.js). రూల్స్ లైబ్రరీ: chess.js (MIT, Jeff Hlywa). 3D ముక్కలు, ముక్కల చిత్రాలు ROYAL CHESS కోసం తయారు చేయబడ్డాయి. బ్యాకప్ ముక్కల చిత్రాలు: Colin M. L. Burnett, CC BY-SA 3.0 / GFDL, Wikimedia Commons ద్వారా. అన్నీ ఉచితం.",madewith:"ఎప్పటికీ ఉచితం. ప్రకటనలు లేవు. సైన్ అప్ లేదు.",home:"హోమ్",rematch:"\u27F3 మళ్ళీ ఆడండి",white_turn:"తెలుపు వంతు",black_turn:"నలుపు వంతు",your_turn:"మీ వంతు",check:"చెక్!",checkmate:"చెక్మేట్",stalemate:"స్టేల్ మేట్",draw_by:"డ్రా",wins:"గెలిచారు",you_win:"మీరు గెలిచారు!",you_lose:"కంప్యూటర్ గెలిచింది",flag:"సమయం అయిపోయింది",insufficient:"మేట్ చేయడానికి ముక్కలు సరిపోవు",fifty:"50-కదలికల నియమం",threefold:"అదే స్థానం 3 సార్లు",seventyfive:"75-కదలికల నియమం (ఆటోమేటిక్)",fivefold:"అదే స్థానం 5 సార్లు (ఆటోమేటిక్)",claimed:"డ్రా క్లెయిమ్ చేశారు",agreement:"డ్రా అంగీకరించారు",offered:"డ్రా అడుగుతున్నారు. అంగీకరిస్తారా?",accept:"అంగీకరించు",decline:"తిరస్కరించు",yes:"అవును",no:"కాదు",resign_q:"ఈ ఆట ఓటమి అంగీకరిస్తారా?",leave_q:"ఈ ఆట నుండి బయటకు వెళ్తారా?",new_q:"ఈ ఆట వదిలి కొత్త ఆట సెటప్ చేయాలా?",offline_eng:"ఆఫ్ లైన్ ఇంజిన్ మోడ్",undo_done:"కదలిక వెనక్కి తీశారు",draw_no:"కంప్యూటర్ డ్రా తిరస్కరించింది",hint:"హింట్",theme:"బోర్డు థీమ్",view:"బోర్డు వ్యూ",sound_on:"సౌండ్ ఆన్",net:"రెండు ఫోన్లు",net_d:"బీటా: మరో ఫోన్‌లో స్నేహితునితో ఆడండి - ఉచితం, సైన్-అప్ లేదు; వేర్వేరు నెట్‌వర్క్ ఆట ఇంకా ధృవీకరించబడలేదు",net_title:"రెండు ఫోన్లలో ఆడండి",net_how:"సైన్ అప్ లేదు, సర్వర్ లేదు. ఒక ఆటగాడు గేమ్ కోడ్ తయారుచేస్తాడు, మరొకరు దాంతో జాయిన్ అవుతారు - కోడ్ లను WhatsApp లో పంపండి. కదలికలు నేరుగా ఫోన్ నుండి ఫోన్ కు వెళ్తాయి.",net_note:"బీటా: వేర్వేరు నెట్‌వర్క్‌లో ఉన్న రెండు ఫోన్‌ల మధ్య ఇంకా ధృవీకరించబడలేదు. అదే Wi-Fi లో బాగా పనిచేస్తుంది. వేర్వేరు నెట్‌వర్క్‌లలో క్రింది ఉచిత Google STUN సహాయం అవసరం కావచ్చు; కొన్ని మొబైల్ నెట్‌వర్క్‌లు డైరెక్ట్ ఆటను బ్లాక్ చేయవచ్చు. ఈ కోడ్‌లలో మీ ఫోన్ నెట్‌వర్క్ చిరునామా ఉంటుంది - మీ స్నేహితునికి మాత్రమే ప్రైవేట్ చాట్‌లో పంపండి, ఎక్కడా పబ్లిక్‌గా పోస్ట్ చేయవద్దు.",net_stun:"వేర్వేరు నెట్ వర్క్ లు: ఉచిత Google STUN సహాయాన్ని అనుమతించండి (రెండు ఫోన్ లను కనెక్ట్ చేయడానికి మాత్రమే Google మీ ఫోన్ IP చూస్తుంది; కదలికలు Google కు ఎప్పుడూ వెళ్లవు)",net_host:"ఆటగాడు 1: గేమ్ తయారుచేయండి",net_create:"1. గేమ్ కోడ్ తయారుచేయండి",net_copy:"కోడ్ కాపీ చేయండి",net_paste_reply:"మీ స్నేహితుడి రిప్లై కోడ్ ఇక్కడ పేస్ట్ చేయండి",net_connect:"3. కనెక్ట్ చేసి ప్రారంభించండి",net_guest:"ఆటగాడు 2: గేమ్ లో చేరండి",net_paste_code:"ఆటగాడు 1 గేమ్ కోడ్ ఇక్కడ పేస్ట్ చేయండి",net_join:"2. రిప్లై కోడ్ తయారుచేయండి",net_copy2:"రిప్లై కోడ్ కాపీ చేయండి",net_wait:"ఆటగాడు 1 కనెక్ట్ అవ్వగానే ఆట ప్రారంభమవుతుంది.",friend_left:"స్నేహితుడు ఆట నుండి బయటకు వెళ్ళారు",draw_declined:"డ్రా తిరస్కరించారు",offered_net:"డ్రా ఆఫర్ - స్నేహితుడి కోసం వేచి ఉంది",you_2p:"మీరు",friend:"స్నేహితుడు",sound_off:"సౌండ్ ఆఫ్",howto:"మీ కాయిని తాకండి - అది వెలుగుతుంది, డాట్లు దారి చూపిస్తాయి. డాట్ తాకితే కాయి కదులుతుంది."}};
+en:{appname:"ROYAL CHESS",dl:"Download app",dl_d:"Put ROYAL CHESS on this phone - one tap to open, works offline",dl_title:"Install ROYAL CHESS",dl_android:"Chrome: tap the three dots at the top right, then Install app (or Add to Home screen), then Install.",dl_ios:"Safari: tap the Share button, then Add to Home Screen.",dl_other:"Open this page in Chrome on your phone, then use the browser menu and choose Install app.",dl_installed:"ROYAL CHESS is already installed on this phone.",dl_ok:"Got it",tagline:"A luxury chess experience, free for everyone",two_players:"Two Players",two_players_d:"Play with a friend on this same phone, with clocks",vs_cpu:"Play vs Computer",vs_cpu_d:"5 levels, from Beginner to Expert",resume:"Resume Game",resume_d:"Continue your unfinished game",guide:"Game Guide",guide_d:"How to play chess, rules and tips",about:"About",about_d:"Creator, version and credits",setup2:"Two Players Setup",setupc:"Computer Game Setup",names:"Player names (optional)",level:"Computer level",youplay:"You play as",white:"White",black:"Black",random:"Random",clock:"Clock per player",no_clock:"No clock",min:"min",flip:"Auto-flip board each turn",start:"Start Game",undo:"Undo",draw:"Draw",resign:"Resign",new:"New",thinking:"Computer thinking...",promote:"Choose promotion",created:"Created by D. Srinivas",ver:"version",suggest:"Suggestion box",suggest_d:"Only the creator can change this app. Have an idea? Send it here:",suggest_btn:"Send a suggestion",credits:"Credits and licences",credits_d:"Chess engine: Stockfish 10 (GPL, Chess.com / nmrugg stockfish.js). Rules library: chess.js (MIT, Jeff Hlywa). 3D pieces and piece images rendered for ROYAL CHESS. Fallback piece artwork: Colin M. L. Burnett, CC BY-SA 3.0 / GFDL, via Wikimedia Commons. All free and open.",madewith:"Free forever. No ads. No sign-up.",home:"Home",rematch:"\u27F3 Rematch",white_turn:"White to move",black_turn:"Black to move",your_turn:"Your turn",check:"Check!",checkmate:"Checkmate",stalemate:"Stalemate",draw_by:"Draw",wins:"wins",you_win:"You win!",you_lose:"Computer wins",flag:"Time over",insufficient:"Not enough material to mate",fifty:"50-move rule",threefold:"Same position 3 times",seventyfive:"75-move rule (automatic)",fivefold:"Same position 5 times (automatic)",claimed:"Draw claimed",agreement:"Draw agreed",offered:"offers a draw. Accept?",accept:"Accept",decline:"Decline",yes:"Yes",no:"No",resign_q:"Resign this game?",leave_q:"Leave this game? Your progress on this board stays until you start a new one.",new_q:"Abandon this game and set up a new one?",offline_eng:"Offline engine mode",undo_done:"Move taken back",draw_no:"Computer declines the draw",hint:"Hint",theme:"Board theme",view:"Board view",sound_on:"Sound on",net:"Two Phones",net_d:"Beta: play a friend on another phone - free, no sign-up; different-network play not yet verified",net_title:"Play on Two Phones",net_how:"No sign-up, no server. One player creates a game code, the other joins with it - send the codes in WhatsApp. Moves then go directly phone to phone.",net_note:"Beta: not yet verified between two phones on different networks. Works best on the same Wi-Fi. On different networks, phones may need the free Google STUN helper below, and some mobile networks can still block direct play. The codes contain your phone's network address - send them only to your friend in a private chat, never post them publicly.",net_stun:"Different networks: allow the free Google STUN helper (Google sees your phone's IP address only to connect the two phones; moves are never sent to Google)",net_host:"Player 1: create a game",net_create:"1. Create game code",net_copy:"Copy code",net_paste_reply:"Paste your friend's reply code here",net_connect:"3. Connect and start",net_guest:"Player 2: join a game",net_paste_code:"Paste the game code from Player 1 here",net_join:"2. Make reply code",net_copy2:"Copy reply code",net_wait:"Game starts as soon as Player 1 connects.",friend_left:"Friend left the game",draw_declined:"Draw declined",offered_net:"Draw offered - waiting for friend",you_2p:"You",friend:"Friend",sound_off:"Sound off",howto:"Tap a piece - it glows and dots show where it can go. Tap a dot to move it."},
+te:{appname:"ROYAL CHESS",dl:"యాప్ డౌన్‌లోడ్",dl_d:"ఈ ఫోన్‌లో రాయల్ చెస్ ఇన్‌స్టాల్ చేయండి - ఒక్క తట్టుతో ఓపెన్, ఇంటర్నెట్ లేకున్నా ఆడవచ్చు",dl_title:"రాయల్ చెస్ ఇన్‌స్టాల్ చేయండి",dl_android:"Chrome: కుడి పైన మూడు చుక్కల మెనూ తెరవండి, Install app (లేదా Add to Home screen) నొక్కి, Install చేయండి.",dl_ios:"Safari: Share బటన్ నొక్కి, Add to Home Screen ఎంచుకోండి.",dl_other:"ఈ పేజీని ఫోన్ Chrome లో తెరిచి, బ్రౌజర్ మెనూలో Install app నొక్కండి.",dl_installed:"రాయల్ చెస్ ఈ ఫోన్‌లో ఇన్‌స్టాల్ అయి ఉంది.",dl_ok:"సరే",tagline:"విలాసవంతమైన చదరంగ అనుభూతి, అందరికీ ఉచితం",two_players:"ఇద్దరు ఆటగాళ్ళు",two_players_d:"ఇదే ఫోన్ లో స్నేహితుడితో గడియారంతో ఆడండి",vs_cpu:"కంప్యూటర్ తో ఆట",vs_cpu_d:"5 స్థాయిలు - బిగినర్ నుండి ఎక్స్ పర్ట్ వరకు",resume:"ఆట కొనసాగించండి",resume_d:"మీ అసంపూర్తి ఆటను కొనసాగించండి",guide:"గేమ్ గైడ్",guide_d:"చదరంగం ఎలా ఆడాలి, నియమాలు, చిట్కాలు",about:"గురించి",about_d:"సృష్టికర్త, వెర్షన్, క్రెడిట్స్",setup2:"ఇద్దరు ఆటగాళ్ళ సెటప్",setupc:"కంప్యూటర్ ఆట సెటప్",names:"ఆటగాళ్ళ పేర్లు (ఐచ్ఛికం)",level:"కంప్యూటర్ స్థాయి",youplay:"మీరు ఆడేది",white:"తెలుపు",black:"నలుపు",random:"యాదృచ్ఛికం",clock:"ప్రతి ఆటగాడికి గడియారం",no_clock:"గడియారం లేదు",min:"నిమి",flip:"ప్రతి వంతుకు బోర్డు తిప్పు",start:"ఆట ప్రారంభించండి",undo:"వెనక్కి",draw:"డ్రా",resign:"ఓటమి అంగీకారం",new:"కొత్తది",thinking:"కంప్యూటర్ ఆలోచిస్తోంది...",promote:"ప్రమోషన్ ఎంచుకోండి",created:"సృష్టించినవారు: డి. శ్రీనివాస్",ver:"వెర్షన్",suggest:"సూచనల పెట్టె",suggest_d:"ఈ యాప్ ను సృష్టికర్త మాత్రమే మార్చగలరు. మీ ఆలోచన ఇక్కడ పంపండి:",suggest_btn:"సూచన పంపండి",credits:"క్రెడిట్స్ మరియు లైసెన్సులు",credits_d:"చెస్ ఇంజిన్: Stockfish 10 (GPL, Chess.com / nmrugg stockfish.js). రూల్స్ లైబ్రరీ: chess.js (MIT, Jeff Hlywa). 3D ముక్కలు, ముక్కల చిత్రాలు ROYAL CHESS కోసం తయారు చేయబడ్డాయి. బ్యాకప్ ముక్కల చిత్రాలు: Colin M. L. Burnett, CC BY-SA 3.0 / GFDL, Wikimedia Commons ద్వారా. అన్నీ ఉచితం.",madewith:"ఎప్పటికీ ఉచితం. ప్రకటనలు లేవు. సైన్ అప్ లేదు.",home:"హోమ్",rematch:"\u27F3 మళ్ళీ ఆడండి",white_turn:"తెలుపు వంతు",black_turn:"నలుపు వంతు",your_turn:"మీ వంతు",check:"చెక్!",checkmate:"చెక్మేట్",stalemate:"స్టేల్ మేట్",draw_by:"డ్రా",wins:"గెలిచారు",you_win:"మీరు గెలిచారు!",you_lose:"కంప్యూటర్ గెలిచింది",flag:"సమయం అయిపోయింది",insufficient:"మేట్ చేయడానికి ముక్కలు సరిపోవు",fifty:"50-కదలికల నియమం",threefold:"అదే స్థానం 3 సార్లు",seventyfive:"75-కదలికల నియమం (ఆటోమేటిక్)",fivefold:"అదే స్థానం 5 సార్లు (ఆటోమేటిక్)",claimed:"డ్రా క్లెయిమ్ చేశారు",agreement:"డ్రా అంగీకరించారు",offered:"డ్రా అడుగుతున్నారు. అంగీకరిస్తారా?",accept:"అంగీకరించు",decline:"తిరస్కరించు",yes:"అవును",no:"కాదు",resign_q:"ఈ ఆట ఓటమి అంగీకరిస్తారా?",leave_q:"ఈ ఆట నుండి బయటకు వెళ్తారా?",new_q:"ఈ ఆట వదిలి కొత్త ఆట సెటప్ చేయాలా?",offline_eng:"ఆఫ్ లైన్ ఇంజిన్ మోడ్",undo_done:"కదలిక వెనక్కి తీశారు",draw_no:"కంప్యూటర్ డ్రా తిరస్కరించింది",hint:"హింట్",theme:"బోర్డు థీమ్",view:"బోర్డు వ్యూ",sound_on:"సౌండ్ ఆన్",net:"రెండు ఫోన్లు",net_d:"బీటా: మరో ఫోన్‌లో స్నేహితునితో ఆడండి - ఉచితం, సైన్-అప్ లేదు; వేర్వేరు నెట్‌వర్క్ ఆట ఇంకా ధృవీకరించబడలేదు",net_title:"రెండు ఫోన్లలో ఆడండి",net_how:"సైన్ అప్ లేదు, సర్వర్ లేదు. ఒక ఆటగాడు గేమ్ కోడ్ తయారుచేస్తాడు, మరొకరు దాంతో జాయిన్ అవుతారు - కోడ్ లను WhatsApp లో పంపండి. కదలికలు నేరుగా ఫోన్ నుండి ఫోన్ కు వెళ్తాయి.",net_note:"బీటా: వేర్వేరు నెట్‌వర్క్‌లో ఉన్న రెండు ఫోన్‌ల మధ్య ఇంకా ధృవీకరించబడలేదు. అదే Wi-Fi లో బాగా పనిచేస్తుంది. వేర్వేరు నెట్‌వర్క్‌లలో క్రింది ఉచిత Google STUN సహాయం అవసరం కావచ్చు; కొన్ని మొబైల్ నెట్‌వర్క్‌లు డైరెక్ట్ ఆటను బ్లాక్ చేయవచ్చు. ఈ కోడ్‌లలో మీ ఫోన్ నెట్‌వర్క్ చిరునామా ఉంటుంది - మీ స్నేహితునికి మాత్రమే ప్రైవేట్ చాట్‌లో పంపండి, ఎక్కడా పబ్లిక్‌గా పోస్ట్ చేయవద్దు.",net_stun:"వేర్వేరు నెట్ వర్క్ లు: ఉచిత Google STUN సహాయాన్ని అనుమతించండి (రెండు ఫోన్ లను కనెక్ట్ చేయడానికి మాత్రమే Google మీ ఫోన్ IP చూస్తుంది; కదలికలు Google కు ఎప్పుడూ వెళ్లవు)",net_host:"ఆటగాడు 1: గేమ్ తయారుచేయండి",net_create:"1. గేమ్ కోడ్ తయారుచేయండి",net_copy:"కోడ్ కాపీ చేయండి",net_paste_reply:"మీ స్నేహితుడి రిప్లై కోడ్ ఇక్కడ పేస్ట్ చేయండి",net_connect:"3. కనెక్ట్ చేసి ప్రారంభించండి",net_guest:"ఆటగాడు 2: గేమ్ లో చేరండి",net_paste_code:"ఆటగాడు 1 గేమ్ కోడ్ ఇక్కడ పేస్ట్ చేయండి",net_join:"2. రిప్లై కోడ్ తయారుచేయండి",net_copy2:"రిప్లై కోడ్ కాపీ చేయండి",net_wait:"ఆటగాడు 1 కనెక్ట్ అవ్వగానే ఆట ప్రారంభమవుతుంది.",friend_left:"స్నేహితుడు ఆట నుండి బయటకు వెళ్ళారు",draw_declined:"డ్రా తిరస్కరించారు",offered_net:"డ్రా ఆఫర్ - స్నేహితుడి కోసం వేచి ఉంది",you_2p:"మీరు",friend:"స్నేహితుడు",sound_off:"సౌండ్ ఆఫ్",howto:"మీ కాయిని తాకండి - అది వెలుగుతుంది, డాట్లు దారి చూపిస్తాయి. డాట్ తాకితే కాయి కదులుతుంది."}};
 let LANG=localStorage.getItem('svchess.lang')||'en';
 const t=k=>(I18N[LANG]&&I18N[LANG][k])||I18N.en[k]||k;
 function applyLang(){
@@ -769,7 +783,7 @@ let selColor='w',selClock=0,selLevel=3,flipOn=false,selTheme='';
 segWire('colorseg',b=>selColor=b.dataset.c);
 segWire('clockseg',b=>selClock=parseInt(b.dataset.t,10));
 segWire('themeseg',b=>selTheme=b.dataset.th);
-let viewMode='3d';localStorage.setItem('rv_view','3d');
+let viewMode='2d';
 function applyView(){
   const on=viewMode==='3d'&&!!window.RV3&&RV3.supported;
   document.body.classList.toggle('rv3d',on);
@@ -1075,6 +1089,7 @@ function finishGame(result,reason){
   document.getElementById('go-title').textContent=title;
   document.getElementById('go-body').textContent=reason;
   document.getElementById('gameover').style.display='flex';
+  requestAnimationFrame(fitBoardForPanel);setTimeout(fitBoardForPanel,60);
   if(reason===t('checkmate'))announceCheckmate();
 }
 
@@ -1159,7 +1174,7 @@ document.getElementById('c-new').onclick=()=>{
   confirmBox(t('new'),t('new_q'),t('yes'),t('no'),ok=>{if(ok){if(G.mode==='net'){show('net')}else{setupFor(G.mode)}}});
 };
 document.getElementById('go-rematch').onclick=()=>{
-  document.getElementById('gameover').style.display='none';sfx('btn');
+  document.getElementById('gameover').style.display='none';clearBoardFit();sfx('btn');
   const o=G;
   if(o.mode==='cpu'){
     newGame({mode:'cpu',level:o.level,human:o.human==='w'?'b':'w',names:null,clock:o.base,inc:o.inc,flip:false,theme:o.theme});
@@ -1167,12 +1182,21 @@ document.getElementById('go-rematch').onclick=()=>{
     newGame({mode:'2p',level:o.level,human:o.human,names:{w:o.names.b,b:o.names.w},clock:o.base,inc:o.inc,flip:o.flip,theme:o.theme});
   }
 };
-document.getElementById('go-home').onclick=()=>{document.getElementById('gameover').style.display='none';show('home');sfx('btn')};
-function closeGameOver(){document.getElementById('gameover').style.display='none';sfx('btn')}
+document.getElementById('go-home').onclick=()=>{document.getElementById('gameover').style.display='none';clearBoardFit();show('home');sfx('btn')};
+function fitBoardForPanel(){
+  const wrap=document.getElementById('boardwrap'),panel=document.querySelector('#gameover .gopanel'),top=document.getElementById('pcard-top');
+  if(!wrap||!panel||!top)return;
+  const h=panel.getBoundingClientRect().height||0;
+  const avail=window.innerHeight-top.getBoundingClientRect().bottom-h-10;
+  wrap.style.maxWidth=Math.max(150,Math.min(520,Math.round(avail)))+'px';
+}
+function clearBoardFit(){const wrap=document.getElementById('boardwrap');if(wrap)wrap.style.maxWidth=''}
+window.addEventListener('resize',()=>{if(document.getElementById('gameover').style.display==='flex')fitBoardForPanel()});
+function closeGameOver(){document.getElementById('gameover').style.display='none';clearBoardFit();sfx('btn')}
 document.getElementById('go-close').onclick=closeGameOver;
 document.getElementById('go-look').onclick=closeGameOver;
 document.getElementById('go-new').onclick=()=>{
-  document.getElementById('gameover').style.display='none';sfx('btn');
+  document.getElementById('gameover').style.display='none';clearBoardFit();sfx('btn');
   const o=G;
   if(o.mode==='net'){show('net');return}
   newGame({mode:o.mode,level:o.level,human:o.human,names:o.mode==='2p'?{w:o.names.w,b:o.names.b}:null,clock:o.base,inc:o.inc,flip:o.flip,theme:o.theme});
@@ -1264,12 +1288,29 @@ document.getElementById('net-copy2').onclick=()=>{sfx('btn');navigator.clipboard
 
 /* ============ install + service worker ============ */
 let deferredInstall=null;
-window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e;document.getElementById('installbtn').style.display='block'});
-document.getElementById('installbtn').onclick=()=>{
-  sfx('btn');
-  if(deferredInstall){deferredInstall.prompt();deferredInstall.userChoice.then(()=>{deferredInstall=null;document.getElementById('installbtn').style.display='none'})}
-};
-window.addEventListener('appinstalled',()=>{document.getElementById('installbtn').style.display='none'});
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e});
+window.addEventListener('appinstalled',()=>{deferredInstall=null});
+function dlStandalone(){try{return (window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true}catch(e){return false}}
+function dlHelp(key){
+  const b=document.getElementById('dlhelp-body');if(b)b.textContent=t(key);
+  const m=document.getElementById('dlhelp');if(m)m.style.display='flex';
+}
+(function(){
+  const ok=document.getElementById('dlhelp-ok');
+  if(ok)ok.onclick=()=>{document.getElementById('dlhelp').style.display='none';sfx('btn')};
+  const m=document.getElementById('dlhelp');
+  if(m)m.addEventListener('click',e=>{if(e.target===m)m.style.display='none'});
+  const b=document.getElementById('m-install');
+  if(b)b.onclick=()=>{
+    sfx('btn');
+    if(dlStandalone()){dlHelp('dl_installed');return}
+    if(deferredInstall){const p=deferredInstall;deferredInstall=null;try{p.prompt()}catch(e){}return}
+    const ua=navigator.userAgent||'';
+    if(/android/i.test(ua))dlHelp('dl_android');
+    else if(/iphone|ipad|ipod/i.test(ua))dlHelp('dl_ios');
+    else dlHelp('dl_other');
+  };
+})();
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){
   const hadController=!!navigator.serviceWorker.controller;
   /* a new build is live: reload once so an old cached page never sits in front of him */
@@ -1291,7 +1332,7 @@ show('home',false);
 <script src="vendor/three.min.js"></script>
 <script>window.THREE=module.exports;module=undefined;exports=undefined;</script>
 <script src="netplay.js"></script>
-<script>window.RV3={supported:false,active:false,ready:false,attach:function(){},setActive:function(){},settings:function(){},setPieceSet:function(){},sync:function(){},start:function(){},stop:function(){},stats:function(){return{fps:60,pieces:0}}};</script>
+<script src="royal3d.js"></script>
 <script src="environment.js"></script>
 <script src="enhancements.js"></script>
 </body>
