@@ -2,6 +2,11 @@
 
 Live: https://svofficials9999-collab.github.io/sv-chess/
 
+## 2.6.1 - the page reloads itself onto a new build (cache sv-chess-v64)
+
+- When a new version takes over, the open page reloads once by itself instead of leaving the old
+  cached build on screen. Guarded by a session flag, so it cannot loop.
+
 ## 2.6.0 - sounds, neon tap, capture blast, melody playlist, premium fonts, end panel (cache sv-chess-v63)
 
 Owner's five instructions plus a sixth (fonts) and a seventh (end-of-game panel), same day.
