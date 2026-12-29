@@ -145,3 +145,9 @@ Live: https://svofficials9999-collab.github.io/sv-chess/
 - The owner's recorded single word "Checkmate" (English male voice, 0.77 s, 6.7 KB MP3, bundled locally, no service or account) now plays at the moment of mate instead of relying on the phone's speech engine. Same voice on every phone.
 - Trimmed leading silence so the word starts at once, gentle fade at the end, no delay added. Played through the same tap-unlocked audio path as the effect sounds; the phone's own speech engine speaks the word only if the audio file cannot play. The sound toggle and effects volume still control it; draws, resignations and time-outs stay silent.
 - No layout, button, wording, board, engine, netplay, saved-game or theme change. Cache v49, app 2.2.8. The new clip is in the offline cache list.
+
+## 2.2.9 - 29 December 2026 wooden move sound
+- Owner: "coine moveing kuda better undali" - the piece-move sound should be better. The old move sound was a thin 440 Hz square-wave click. It is now a soft wooden knock: a short impact, a little body from the piece and the board, and a short tail. 0.19 s, mono, 2.3 KB MP3, bundled in the offline cache so it is the same on every phone. Generated for the app, no third-party recording and no licence needed (audio/SOURCES.txt).
+- Only the move sound changed. The capture sound keeps its own low thump and snap and stays clearly different; check, castle, promotion, win, lose, tick, button and the recorded checkmate voice are untouched. The sound toggle, master mute and effects volume still control the new sound, and the old click remains only as a fallback if the clip cannot be decoded.
+- Each move varies the clip by a few per cent in pitch and level so 40 moves in a row do not sound machine-identical.
+- No layout, button, wording, board, piece, engine, netplay, saved-game or theme change. Cache v50, app 2.2.9.

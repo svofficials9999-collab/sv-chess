@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>ROYAL CHESS</title>
-<meta name="app-version" content="2.2.8">
+<meta name="app-version" content="2.2.9">
 <meta name="theme-color" content="#191307">
 <meta name="description" content="ROYAL CHESS - a luxury free chess game. Play 2 players on one phone or against the computer at 5 levels up to Expert. English + Telugu. Created by D. Srinivas.">
 <meta property="og:title" content="ROYAL CHESS - Free Luxury Chess">
@@ -488,7 +488,7 @@ let AC=null,SOUND=localStorage.getItem('svchess.sound')!=='0';
 function ac(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(AC&&AC.state==='suspended')AC.resume();return AC}
 function tone(f,d,type,gain,when){const c=ac();if(!c)return;gain=(gain||.12)*(window.RCSettings?.effects??1);if(gain<=0)return;const o=c.createOscillator(),g=c.createGain();o.type=type||'square';o.frequency.value=f;g.gain.setValueAtTime(gain||.12,c.currentTime+(when||0));g.gain.exponentialRampToValueAtTime(.001,c.currentTime+(when||0)+d);o.connect(g);g.connect(c.destination);o.start(c.currentTime+(when||0));o.stop(c.currentTime+(when||0)+d+.02)}
 function sfx(kind){if(!SOUND)return;try{
-  if(kind==='move')tone(440,.07,'square',.10);
+  if(kind==='move'){if(!playMoveSound())tone(440,.07,'square',.10)}
   else if(kind==='cap'){tone(95,.13,'square',.20);tone(300,.06,'sawtooth',.14,.02);tone(180,.10,'sawtooth',.14,.07)}
   else if(kind==='check'){tone(880,.08,'square',.12);tone(880,.08,'square',.12,.12)}
   else if(kind==='castle'){tone(330,.07,'triangle',.12);tone(440,.09,'triangle',.12,.08)}
@@ -499,11 +499,38 @@ function sfx(kind){if(!SOUND)return;try{
   else if(kind==='btn')tone(600,.045,'square',.07);
   else if(kind==='bad')tone(160,.10,'sawtooth',.10);
 }catch(e){}}
+/* wooden piece-placement knock: one small bundled clip, the same sound on every phone */
+let MOVE_BUF=null,MOVE_BUSY=false,MOVE_DEAD=false;
+function loadMoveSound(){
+  const c=ac();if(!c||MOVE_BUF||MOVE_BUSY||MOVE_DEAD)return;
+  MOVE_BUSY=true;
+  try{
+    fetch('audio/move.mp3',{cache:'force-cache'})
+      .then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()})
+      .then(b=>new Promise((ok,no)=>c.decodeAudioData(b,ok,no)))
+      .then(buf=>{MOVE_BUF=buf;MOVE_BUSY=false})
+      .catch(()=>{MOVE_DEAD=true;MOVE_BUSY=false});
+  }catch(e){MOVE_DEAD=true;MOVE_BUSY=false}
+}
+function playMoveSound(){
+  if(!MOVE_BUF)loadMoveSound();
+  const c=ac();if(!c||!MOVE_BUF)return false;
+  const vol=(window.RCSettings&&window.RCSettings.effects!==undefined)?window.RCSettings.effects:1;
+  if(!(vol>0))return false;
+  try{
+    const src=c.createBufferSource(),g=c.createGain();
+    src.buffer=MOVE_BUF;
+    src.playbackRate.value=.97+Math.random()*.06; /* tiny natural variation so 40 moves never sound machine-identical */
+    g.gain.value=.36*Math.min(1,vol);
+    src.connect(g);g.connect(c.destination);src.start();
+    return true;
+  }catch(e){return false}
+}
 const sBtn=document.getElementById('soundbtn');
 function updSoundIcon(){sBtn.innerHTML=SOUND?'&#128266;':'&#128263;';sBtn.title=t(SOUND?'sound_on':'sound_off')}
 sBtn.onclick=()=>{SOUND=!SOUND;localStorage.setItem('svchess.sound',SOUND?'1':'0');updSoundIcon();sfx('btn')};
 updSoundIcon();
-document.body.addEventListener('pointerdown',()=>{ac();primeMateSound();primeVoice()},{once:true});
+document.body.addEventListener('pointerdown',()=>{ac();loadMoveSound();primeMateSound();primeVoice()},{once:true});
 
 /* ============ spoken announcements (checkmate) ============ */
 const SYN=('speechSynthesis' in window)?window.speechSynthesis:null;
