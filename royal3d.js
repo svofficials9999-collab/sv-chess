@@ -166,7 +166,7 @@ var SPH={p:0.88,n:1.25,b:1.16,r:1.04,q:1.22,k:1.35};
 function loadSprites(){
   if(window.__rvNoSprite)return;
   ['wp','wn','wb','wr','wq','wk','bp','bn','bb','br','bq','bk'].forEach(function(k){
-    var t=new THREE.TextureLoader().load('pieces/'+PIECE_PREFIX+k+'.webp',
+    var t=new THREE.TextureLoader().load(PIECE_PREFIX+k+'.webp',
       function(){SPR[k].__ok=true;if(lastState&&RV3.ready)RV3.sync(lastState)},
       undefined,
       function(){sprFailed[k]=true});
