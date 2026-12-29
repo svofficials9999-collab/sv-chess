@@ -150,7 +150,7 @@
 
   /* ---- palette ---- */
   var PSETS = {
-    gold:    { w: 0xd2bd92, b: 0x1e2f4f, wr: 0.50, br: 0.32, wm: 0.05, bm: 0.36 },
+    gold:    { w: 0xb89b66, b: 0x1e2f4f, wr: 0.22, br: 0.28, wm: 0.10, bm: 0.34 },
     crystal: { w: 0xd7e2ee, b: 0x1e3050, wr: 0.26, br: 0.26, wm: 0.12, bm: 0.44 },
     marble:  { w: 0xe2e6ee, b: 0x40495a, wr: 0.30, br: 0.26, wm: 0.08, bm: 0.36 },
     wood:    { w: 0xdfc49a, b: 0x4b3018, wr: 0.36, br: 0.30, wm: 0.06, bm: 0.22 },
@@ -283,7 +283,7 @@
       var pm = new THREE.PMREMGenerator(renderer);
       envMap = pm.fromEquirectangular(envMap).texture;
       pm.dispose();
-    } catch (e) { /* plain equirect is still a usable env map */ }
+    } catch (e) { envMap = null; }   /* a raw equirect makes every surface wash out, so drop it */
 
     scene.add(new THREE.HemisphereLight(0xfff6e6, 0x0a0805, 0.26));
     var key = new THREE.DirectionalLight(0xfff4dc, 1.70); key.position.set(4.5, 11, 8); scene.add(key);
@@ -312,8 +312,14 @@
     var slab = new THREE.Mesh(new THREE.BoxGeometry(8.0, 0.26, 8.0), slabMat);
     slab.position.y = -0.14; boardGroup.add(slab);
     /* glossy top: the board texture, low roughness + env map = real reflections */
-    var top = new THREE.Mesh(new THREE.PlaneGeometry(8.0, 8.0),
-      new THREE.MeshStandardMaterial({ map: boardTexture(theme), roughness: 0.13, metalness: 0.26, envMap: envMap, envMapIntensity: 0.72 }));
+    /* the squares carry the 2D palette: keep them out of the env map and out of
+       tone mapping so the same emerald and cream come out on every GPU */
+    var btex = boardTexture(theme);
+    /* unlit on purpose: the squares must be the 2D palette on every GPU, so nothing
+       about the device's lighting, env map or tone mapping can tint them */
+    var topMat = new THREE.MeshBasicMaterial({ map: btex });
+    topMat.toneMapped = false;
+    var top = new THREE.Mesh(new THREE.PlaneGeometry(8.0, 8.0), topMat);
     top.rotation.x = -Math.PI / 2; top.position.y = 0.001; boardGroup.add(top);
     boardMesh = top;
     /* gold frame */
@@ -339,7 +345,7 @@
       roughness: isW ? P.wr : P.br,
       metalness: isW ? P.wm : P.bm,
       envMap: envMap,
-      envMapIntensity: isW ? 0.80 : 2.00,
+      envMapIntensity: isW ? 0.45 : 0.95,
       emissive: isW ? 0x120e06 : 0x0b1426,
       emissiveIntensity: isW ? 0.05 : 0.35
     });
@@ -368,16 +374,20 @@
   function makePiece(type, color, sq) {
     var g = new THREE.Group();
     var mat = color === 'w' ? matW : matB;
-    if (!outlineW) outlineW = new THREE.MeshBasicMaterial({ color: 0x2e2410, side: THREE.BackSide });
+    if (!outlineW) outlineW = new THREE.MeshBasicMaterial({ color: 0x2b1d0b, side: THREE.BackSide });
     if (!outlineB) outlineB = new THREE.MeshBasicMaterial({ color: 0x93b4e0, side: THREE.BackSide });
     if (!darkMat) darkMat = new THREE.MeshStandardMaterial({ color: 0x0a0906, roughness: 0.5, metalness: 0.05 });
     if (!accW) { accW = accentMat('w'); accB = accentMat('b'); }
     var olMat = color === 'w' ? outlineW : outlineB;
     var accMat = color === 'w' ? accW : accB;
     if (modelGeos && modelGeos[type]) {
-      g.add(new THREE.Mesh(modelGeos[type], mat));
+      var mm0 = new THREE.Mesh(modelGeos[type], mat);
+      if (type === 'n') mm0.rotation.y = -0.62;   /* show the horse profile, not its side */
+      g.add(mm0);
       var olm = new THREE.Mesh(modelGeos[type], olMat);
-      olm.scale.set(1.02, 1.008, 1.02); olm.userData.noPick = true; g.add(olm);
+      if (type === 'n') olm.rotation.y = -0.62;
+      var ow = color === 'w' ? 1.055 : 1.022;
+      olm.scale.set(ow, 1.006, ow); olm.userData.noPick = true; g.add(olm);
     } else pieceGeos(type).forEach(function (geo) {
       var dark = geo.userData && geo.userData.dark;
       var m = new THREE.Mesh(geo, dark ? darkMat : (geo.userData && geo.userData.acc ? accMat : mat));
@@ -390,8 +400,8 @@
       }
     });
     /* soft contact shadow under the foot: a shadow, not a ring */
-    var shm = new THREE.Mesh(new THREE.PlaneGeometry(0.80, 0.80),
-      new THREE.MeshBasicMaterial({ map: shadowTex, transparent: true, opacity: 0.40, depthWrite: false }));
+    var shm = new THREE.Mesh(new THREE.PlaneGeometry(0.92, 0.92),
+      new THREE.MeshBasicMaterial({ map: shadowTex, transparent: true, opacity: color === 'w' ? 0.62 : 0.46, depthWrite: false }));
     shm.rotation.x = -Math.PI / 2; shm.position.y = 0.004; shm.renderOrder = 1; shm.userData.shadow = true;
     g.add(shm);
     g.scale.setScalar(PS);
@@ -570,7 +580,7 @@
     camera.updateProjectionMatrix();
     var v = new THREE.Vector3(), bx = 0, y0 = 1e9, y1 = -1e9;
     [[-4.16, 0, -4.16], [4.16, 0, -4.16], [-4.16, 0, 4.16], [4.16, 0, 4.16],
-     [-4.16, MAXH, -4.16], [4.16, MAXH, -4.16], [-4.16, MAXH, 4.16], [4.16, MAXH, 4.16]].forEach(function (c) {
+     [-4.16, MAXH, -3.50], [4.16, MAXH, -3.50], [-4.16, 0.15, 4.16], [4.16, 0.15, 4.16]].forEach(function (c) {
       v.set(c[0], c[1], c[2]).project(camera);
       bx = Math.max(bx, Math.abs(v.x) * X0);
       y0 = Math.min(y0, v.y * Y0); y1 = Math.max(y1, v.y * Y0);
@@ -633,7 +643,7 @@
     try {
       renderer.outputEncoding = THREE.sRGBEncoding;
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
-      renderer.toneMappingExposure = 1.15;
+      renderer.toneMappingExposure = 1.0;
     } catch (e) {}
     renderer.domElement.style.cssText = 'display:block;width:100%;height:100%;border-radius:7px;touch-action:none';
     container.appendChild(renderer.domElement);
