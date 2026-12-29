@@ -671,7 +671,7 @@ function pimgFail(el){try{var c=el.getAttribute('data-pc');el.outerHTML='<svg vi
 let PSET='gold';try{PSET=localStorage.getItem('svchess.pieceset')||'gold'}catch(e){}
 const PSET_LIST=['gold','crystal','marble','wood','pearl','ivory'];
 function psetPrefix(s){s=s||PSET;return (PSET_LIST.indexOf(s)<0||s==='gold')?'':(s+'-')}
-function psetDir(){return 'pieces/'+psetPrefix()}
+function psetDir(){return psetPrefix()}
 function pieceImg(code){return '<img class="pimg" alt="" data-pc="'+code+'" src="'+psetDir()+code+'.webp" onerror="pimgFail(this)">'}
 window.RCPieceSet=function(s){if(PSET_LIST.indexOf(s)<0)s='gold';if(s===PSET)return PSET;PSET=s;try{localStorage.setItem('svchess.pieceset',s)}catch(e){}if(window.RV3&&RV3.setPieceSet){try{RV3.setPieceSet(s)}catch(e){}}try{renderAll()}catch(e){}return PSET};
 window.RCPieceSetGet=function(){return PSET};
