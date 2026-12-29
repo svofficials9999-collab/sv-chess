@@ -158,7 +158,7 @@
     ivory:   { w: 0xf0e3c6, b: 0x2e3448, wr: 0.30, br: 0.24, wm: 0.10, bm: 0.42 }
   };
   var THEMES = {
-    '':        { l: '#efe6cf', d: '#0a4b39', gold: 0xd8ad35, dark: 0x07332a },
+    '':        { l: '#f6efdd', d: '#11523c', gold: 0xd8ad35, dark: 0x07332a },
     marble:    { l: '#d9d5cc', d: '#2b2b31', gold: 0xb9b9c4, dark: 0x1a1a1e },
     walnut:    { l: '#e6cfa8', d: '#6b4426', gold: 0xb98b3d, dark: 0x3a2213 },
     crystal:   { l: '#e3edf6', d: '#2a4a6b', gold: 0x9ec6e0, dark: 0x16304a },
