@@ -576,8 +576,8 @@
       y0 = Math.min(y0, v.y * Y0); y1 = Math.max(y1, v.y * Y0);
     });
     var cy = (y0 + y1) / 2, bh = (y1 - y0) / 2;
-    var Xn = bx / 0.995, Yn = Xn * h / w;
-    if (Yn < bh / 0.995) { Yn = bh / 0.995; Xn = Yn * w / h; }
+    var Xn = bx / 0.94, Yn = Xn * h / w;
+    if (Yn < bh / 0.94) { Yn = bh / 0.94; Xn = Yn * w / h; }
     X = Xn;
     camera.left = -X; camera.right = X; camera.top = cy + Yn; camera.bottom = cy - Yn;
     camera.updateProjectionMatrix();
