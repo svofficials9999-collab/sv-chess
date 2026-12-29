@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>ROYAL CHESS</title>
-<meta name="app-version" content="2.4.0">
+<meta name="app-version" content="2.5.0">
 <meta name="theme-color" content="#191307">
 <meta name="description" content="ROYAL CHESS - a luxury free chess game. Play 2 players on one phone or against the computer at 5 levels up to Expert. English + Telugu. Created by D. Srinivas.">
 <meta property="og:title" content="ROYAL CHESS - Free Luxury Chess">
@@ -415,7 +415,7 @@ input.txt{width:100%;border:1.5px solid #6b5a2a;background:#1a1408;color:#fff;bo
   <div class="me-ring"><img src="assets/me.jpg" alt="D. Srinivas"></div>
   <div class="creator" data-i18n="created">Created by D. Srinivas</div>
   <img class="alogo" src="assets/logo.png" alt="SV PRIME">
-  <p class="small" style="text-align:center">ROYAL CHESS <span data-i18n="ver">version</span> 2.3.0</p>
+  <p class="small" style="text-align:center">ROYAL CHESS <span data-i18n="ver">version</span> 2.5.0</p>
   <span class="lbl" data-i18n="suggest">Suggestion box</span>
   <p class="small" data-i18n="suggest_d">Only the creator can change this app. Have an idea? Send it here:</p>
   <button class="btn" id="suggestbtn">&#9993; <span data-i18n="suggest_btn">Send a suggestion</span></button>
@@ -668,7 +668,13 @@ const MVAL={p:1,n:3,b:3,r:5,q:9,k:0};
 function sqName(fileIdx,rankIdx){return FILES[fileIdx]+(rankIdx+1)}
 function parseSq(s){return [FILES.indexOf(s[0]),parseInt(s[1],10)-1]}
 function pimgFail(el){try{var c=el.getAttribute('data-pc');el.outerHTML='<svg viewBox="0 0 45 45"><use href="#pc-'+c+'"></use></svg>'}catch(e){}}
-function pieceImg(code){return '<img class="pimg" alt="" data-pc="'+code+'" src="pieces/'+code+'.png" onerror="pimgFail(this)">'}
+let PSET='gold';try{PSET=localStorage.getItem('svchess.pieceset')||'gold'}catch(e){}
+const PSET_LIST=['gold','crystal','marble','wood','pearl','ivory'];
+function psetPrefix(s){s=s||PSET;return (PSET_LIST.indexOf(s)<0||s==='gold')?'':(s+'-')}
+function psetDir(){return 'pieces/'+psetPrefix()}
+function pieceImg(code){return '<img class="pimg" alt="" data-pc="'+code+'" src="'+psetDir()+code+'.webp" onerror="pimgFail(this)">'}
+window.RCPieceSet=function(s){if(PSET_LIST.indexOf(s)<0)s='gold';if(s===PSET)return PSET;PSET=s;try{localStorage.setItem('svchess.pieceset',s)}catch(e){}if(window.RV3&&RV3.setPieceSet){try{RV3.setPieceSet(s)}catch(e){}}try{renderAll()}catch(e){}return PSET};
+window.RCPieceSetGet=function(){return PSET};
 function pieceUse(p){return pieceImg((p.color==='w'?'w':'b')+p.type)}
 
 function setupFor(mode){

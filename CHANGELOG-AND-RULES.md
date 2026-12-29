@@ -2,6 +2,24 @@
 
 Live: https://svofficials9999-collab.github.io/sv-chess/
 
+## 2.5.0 - six selectable piece sets, rebuilt artwork (cache sv-chess-v53)
+
+- All pieces rebuilt from scratch as new photorealistic 3D renders: polished metal with real
+  reflections, ornate rounded bases, modelled crown, cross and horse mane. Drawn for this app,
+  no stock or watermarked artwork used.
+- Six piece sets, switchable in Settings > Piece set, saved on the device, gold by default:
+  Royal Gold (gold v dark bronze), Crystal glass (clear v smoked), Marble (white v black),
+  Wood (boxwood v walnut), Pearl (white v black pearl), Ivory & Ebony.
+- Every set has its own two sides so the two colours can never be confused, and every one of the
+  six pieces stays identifiable at 360-390 px: each piece carries a thin dark contour and a soft
+  base shadow so it separates from both the ivory and the emerald squares.
+- Pieces are now WebP (pieces/*.webp, pieces/<set>-*.webp) at the same 512 px framing, so the
+  3D board, the 2D board, the captured trays, the promotion picker, the guide and the training
+  board all pick up the chosen set with no layout change.
+- The 2.4.0 pieces/*.png files are no longer referenced (kept in the repo only as history).
+- Board, themes, sizes, rules, move dots, highlights, sound, music, controls, both player modes,
+  Telugu mode, creator credit and the guide are unchanged.
+
 ## 2.4.0 - realistic Staunton piece set (cache sv-chess-v52)
 
 - Every piece is now a real 3D render, lit once and stood upright on the board, instead of a

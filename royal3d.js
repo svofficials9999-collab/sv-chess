@@ -161,12 +161,12 @@ function contactTexture(){
    The projection is oblique (shear 1:1), so a vertical quad is drawn undistorted and
    stands on its square exactly like a photographed piece. A turned base gives it
    physical thickness and a real contact shadow. */
-var SPR={},sprFailed={};
+var SPR={},sprFailed={},PIECE_PREFIX='';
 var SPH={p:0.88,n:1.25,b:1.16,r:1.04,q:1.22,k:1.35};
 function loadSprites(){
   if(window.__rvNoSprite)return;
   ['wp','wn','wb','wr','wq','wk','bp','bn','bb','br','bq','bk'].forEach(function(k){
-    var t=new THREE.TextureLoader().load('pieces/'+k+'.png',
+    var t=new THREE.TextureLoader().load('pieces/'+PIECE_PREFIX+k+'.webp',
       function(){SPR[k].__ok=true;if(lastState&&RV3.ready)RV3.sync(lastState)},
       undefined,
       function(){sprFailed[k]=true});
@@ -524,6 +524,15 @@ RV3.setActive=function(on){
   else cancelAnimationFrame(rafId);
 };
 RV3.project=function(sq){if(!camera||!renderer)return null;var p=sqPos(sq);var v=new THREE.Vector3(p.x,0,p.z);if(pieceGroup)v=pieceGroup.localToWorld(v);v.project(camera);var r=renderer.domElement.getBoundingClientRect();return{x:r.left+(v.x+1)/2*r.width,y:r.top+(1-v.y)/2*r.height}};
+RV3.setPieceSet=function(set){
+  PIECE_PREFIX=(set&&set!=='gold')?(set+'-'):'';
+  Object.keys(SPR).forEach(function(k){try{SPR[k].dispose()}catch(e){}});
+  SPR={};sprFailed={};
+  Object.keys(meshes).forEach(function(sq){removeMesh(meshes[sq])});meshes={};
+  if(!RV3.ready)return;
+  loadSprites();
+  if(lastState)RV3.sync(lastState);
+};
 RV3.settings=function(o){if(o.pieces&&pieceStyle!==o.pieces){pieceStyle=o.pieces;Object.keys(meshes).forEach(function(sq){removeMesh(meshes[sq])});meshes={};if(lastState)RV3.sync(lastState)}if(mainLight){mainLight.intensity=o.light==='soft'?.75:o.light==='bright'?1.4:1.1;ambientLight.intensity=o.light==='soft'?.65:.45}};
 RV3.stats=function(){return{theme:themeKey,fps:Math.round(fpsAvg),pieces:Object.keys(meshes).length,tris:renderer?renderer.info.render.triangles:0,shadows:shadowsOn,zoom:+zoom.z.toFixed(2),proj:'oblique'}};
 })();
