@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>ROYAL CHESS</title>
-<meta name="app-version" content="2.2.7">
+<meta name="app-version" content="2.2.8">
 <meta name="theme-color" content="#191307">
 <meta name="description" content="ROYAL CHESS - a luxury free chess game. Play 2 players on one phone or against the computer at 5 levels up to Expert. English + Telugu. Created by D. Srinivas.">
 <meta property="og:title" content="ROYAL CHESS - Free Luxury Chess">
@@ -503,7 +503,7 @@ const sBtn=document.getElementById('soundbtn');
 function updSoundIcon(){sBtn.innerHTML=SOUND?'&#128266;':'&#128263;';sBtn.title=t(SOUND?'sound_on':'sound_off')}
 sBtn.onclick=()=>{SOUND=!SOUND;localStorage.setItem('svchess.sound',SOUND?'1':'0');updSoundIcon();sfx('btn')};
 updSoundIcon();
-document.body.addEventListener('pointerdown',()=>{ac();primeVoice()},{once:true});
+document.body.addEventListener('pointerdown',()=>{ac();primeMateSound();primeVoice()},{once:true});
 
 /* ============ spoken announcements (checkmate) ============ */
 const SYN=('speechSynthesis' in window)?window.speechSynthesis:null;
@@ -535,10 +535,34 @@ function say(text){
   }catch(e){return false}
 }
 function stopSpeech(){try{if(SYN)SYN.cancel()}catch(e){}}
+/* recorded "Checkmate": the same voice on every phone. The phone's own speech engine is only the fallback. */
+const MATE_SND=(function(){try{const a=new Audio('audio/checkmate.mp3');a.preload='auto';a.setAttribute('playsinline','');return a}catch(e){return null}})();
+let MATE_SND_BAD=false;
+if(MATE_SND)MATE_SND.addEventListener('error',()=>{MATE_SND_BAD=true});
+function mateVolume(){const e=(window.RCSettings&&window.RCSettings.effects!==undefined)?window.RCSettings.effects:1;return Math.max(0,Math.min(1,e))}
+function primeMateSound(){
+  if(!MATE_SND||MATE_SND_BAD)return;
+  try{
+    MATE_SND.volume=0;
+    const p=MATE_SND.play();
+    if(p&&p.then)p.then(()=>{try{MATE_SND.pause();MATE_SND.currentTime=0}catch(e){}MATE_SND.volume=mateVolume()},()=>{MATE_SND.volume=mateVolume()});
+    else{try{MATE_SND.pause();MATE_SND.currentTime=0}catch(e){}MATE_SND.volume=mateVolume()}
+  }catch(e){try{MATE_SND.volume=mateVolume()}catch(e2){}}
+}
+function playMateSound(){
+  if(!MATE_SND||MATE_SND_BAD)return false;
+  try{
+    MATE_SND.volume=mateVolume();
+    try{MATE_SND.pause();MATE_SND.currentTime=0}catch(e){}
+    const p=MATE_SND.play();
+    if(p&&p.catch)p.catch(()=>{say('Checkmate')});
+    return true;
+  }catch(e){return false}
+}
 function announceCheckmate(){
   if(!SOUND)return;
-  if((window.RCSettings&&window.RCSettings.effects!==undefined?window.RCSettings.effects:1)<=0)return;
-  say('Checkmate');
+  if(mateVolume()<=0)return;
+  if(!playMateSound())say('Checkmate');
 }
 
 

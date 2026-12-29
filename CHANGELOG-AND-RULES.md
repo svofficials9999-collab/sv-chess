@@ -140,3 +140,8 @@ Live: https://svofficials9999-collab.github.io/sv-chess/
 - Uses the phone's own speech engine (Web Speech API), so nothing is downloaded and no service or account is involved. The first tap on the app primes speech the same way it already primes the effect sounds, so Chrome on Android does not block it as autoplay. The existing sound toggle and effects volume still silence it; draws, resignations and time-outs stay silent as before.
 - No layout, button, wording, board, piece, engine, netplay, saved-game or theme change. Existing move, capture, check, castle, promotion, win and lose sounds untouched.
 - Cache v48, app 2.2.7. Verified in Chrome: real fool's mate in two-player mode speaks once, computer-wins mate speaks, Telugu mode speaks, draw and muted play stay silent, zero JS errors, effect sounds still firing.
+
+## 2.2.8 - 29 December 2026 recorded checkmate voice
+- The owner's recorded single word "Checkmate" (English male voice, 0.77 s, 6.7 KB MP3, bundled locally, no service or account) now plays at the moment of mate instead of relying on the phone's speech engine. Same voice on every phone.
+- Trimmed leading silence so the word starts at once, gentle fade at the end, no delay added. Played through the same tap-unlocked audio path as the effect sounds; the phone's own speech engine speaks the word only if the audio file cannot play. The sound toggle and effects volume still control it; draws, resignations and time-outs stay silent.
+- No layout, button, wording, board, engine, netplay, saved-game or theme change. Cache v49, app 2.2.8. The new clip is in the offline cache list.
