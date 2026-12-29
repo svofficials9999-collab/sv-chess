@@ -27,8 +27,9 @@ var boardGroup,pieceGroup,hlGroup,fxGroup;
 var meshes={};           /* sq -> group */
 var geoCache={},matCache={},themeKey='walnut',boardLight,boardDark,frameMat,floorMat,mainLight,ambientLight;
 var dragFrom=null,pieceStyle='staunton';
-var PALETTES={gold:{w:0xffe1a0,b:0x393126,l:0xf0e8d5,d:0x26735b,r:0xb78c36,bg:0x17120c,metal:.50},marble:{w:0xe9edf2,b:0x323943,l:0xcdd2d9,d:0x242a35,r:0x8e99aa,bg:0x0b1018,metal:.30},walnut:{w:0xe2d0a6,b:0x241f1a,l:0xecd6ab,d:0x8a5a34,r:0x8a6d1a,bg:0x17110b,wood:true},crystal:{w:0xb8edf7,b:0x324368,l:0xf0e8d5,d:0x26735b,r:0x9bbfd1,bg:0x0b1828,metal:.20},neon:{w:0x9be9de,b:0x574280,l:0x758fa0,d:0x192638,r:0x35acba,bg:0x081822,metal:.35},indian:{w:0xf4dbb3,b:0x583b30,l:0xe4c99e,d:0x744735,r:0xbf8838,bg:0x25120e,metal:.25}};
+var PALETTES={gold:{w:0xf3e6c8,b:0x2b241c,l:0xf0e8d5,d:0x26735b,r:0xb78c36,bg:0x17120c,metal:.50},marble:{w:0xe9edf2,b:0x323943,l:0xcdd2d9,d:0x242a35,r:0x8e99aa,bg:0x0b1018,metal:.30},walnut:{w:0xe2d0a6,b:0x241f1a,l:0xecd6ab,d:0x8a5a34,r:0x8a6d1a,bg:0x17110b,wood:true},crystal:{w:0xb8edf7,b:0x324368,l:0xf0e8d5,d:0x26735b,r:0x9bbfd1,bg:0x0b1828,metal:.20},neon:{w:0x9be9de,b:0x574280,l:0x758fa0,d:0x192638,r:0x35acba,bg:0x081822,metal:.35},indian:{w:0xf4dbb3,b:0x583b30,l:0xe4c99e,d:0x744735,r:0xbf8838,bg:0x25120e,metal:.25}};
 var zoom={z:1,t:1};
+var OBLIQUE=1.00,SHIFT=0.56,TILT=false; /* upright-piece shear and the downward centring shift */
 var orient='w';
 var anims=[];
 var pointers=new Map();
@@ -42,40 +43,50 @@ function sqFromPoint(p){var f=Math.round(p.x+3.5),r=Math.round(3.5-p.z);if(f<0||
 
 /* ---------- geometry ---------- */
 function lathe(pts,seg){return new THREE.LatheGeometry(pts.map(function(p){return new THREE.Vector2(p[0],p[1])}),seg||40)}
+/* Real Staunton silhouettes. Every profile is in board-square units (1 = one square), so a
+   piece is sized by its own real height and stays legible at 40 px. */
+var PROF={
+ p:[[0.0001,0],[0.145,0],[0.215,0.008],[0.230,0.032],[0.230,0.055],[0.212,0.074],[0.160,0.090],[0.130,0.105],[0.112,0.150],[0.108,0.230],[0.112,0.290],[0.140,0.325],[0.152,0.345],[0.128,0.368],[0.100,0.390],[0.112,0.420],[0.130,0.455],[0.126,0.485],[0.0001,0.485]],
+ r:[[0.0001,0],[0.170,0],[0.250,0.008],[0.270,0.035],[0.270,0.060],[0.250,0.080],[0.190,0.098],[0.168,0.115],[0.160,0.200],[0.156,0.380],[0.160,0.470],[0.180,0.510],[0.215,0.540],[0.228,0.570],[0.232,0.600],[0.235,0.700],[0.235,0.720],[0.196,0.720],[0.190,0.640],[0.0001,0.640]],
+ b:[[0.0001,0],[0.165,0],[0.240,0.008],[0.260,0.035],[0.260,0.060],[0.240,0.080],[0.182,0.098],[0.160,0.115],[0.148,0.200],[0.142,0.360],[0.147,0.470],[0.172,0.520],[0.205,0.552],[0.212,0.575],[0.186,0.595],[0.156,0.612],[0.148,0.645],[0.156,0.690],[0.148,0.760],[0.122,0.830],[0.082,0.885],[0.044,0.920],[0.0001,0.932]],
+ q:[[0.0001,0],[0.180,0],[0.258,0.008],[0.280,0.038],[0.280,0.064],[0.258,0.084],[0.196,0.102],[0.172,0.120],[0.158,0.220],[0.152,0.420],[0.158,0.530],[0.186,0.580],[0.222,0.615],[0.230,0.640],[0.204,0.662],[0.174,0.688],[0.166,0.715],[0.198,0.760],[0.222,0.815],[0.232,0.860],[0.212,0.888],[0.160,0.908],[0.130,0.922],[0.0001,0.922]],
+ k:[[0.0001,0],[0.190,0],[0.276,0.008],[0.300,0.040],[0.300,0.066],[0.276,0.086],[0.208,0.104],[0.182,0.122],[0.168,0.230],[0.162,0.450],[0.168,0.560],[0.196,0.610],[0.232,0.645],[0.240,0.670],[0.214,0.692],[0.184,0.718],[0.176,0.745],[0.208,0.792],[0.232,0.848],[0.242,0.892],[0.222,0.918],[0.166,0.938],[0.140,0.952],[0.0001,0.952]],
+ n:[[0.0001,0],[0.170,0],[0.252,0.008],[0.272,0.036],[0.272,0.062],[0.252,0.082],[0.196,0.100],[0.180,0.118],[0.196,0.160],[0.204,0.192],[0.190,0.212],[0.0001,0.212]]
+};
+/* knight: the horse head, cut as a real side profile and extruded with a soft bevel */
+function knightHead(){
+  var pts=[[-0.185,0.165],[-0.210,0.290],[-0.226,0.410],[-0.216,0.530],[-0.188,0.625],[-0.142,0.700],[-0.158,0.800],[-0.112,0.865],[-0.064,0.782],[-0.014,0.832],[0.038,0.800],[0.098,0.760],[0.158,0.718],[0.208,0.672],[0.238,0.622],[0.246,0.572],[0.232,0.520],[0.186,0.498],[0.148,0.512],[0.126,0.462],[0.100,0.392],[0.066,0.312],[0.020,0.238],[-0.048,0.178],[-0.112,0.162]];
+  var sh=new THREE.Shape();
+  sh.moveTo(pts[0][0],pts[0][1]);
+  for(var i=1;i<pts.length;i++)sh.lineTo(pts[i][0],pts[i][1]);
+  sh.closePath();
+  var ex=new THREE.ExtrudeGeometry(sh,{depth:0.185,bevelEnabled:true,bevelThickness:0.032,bevelSize:0.030,bevelSegments:3,curveSegments:2});
+  ex.translate(0,0,-0.10);
+  return ex;
+}
 function pieceGeo(type){
   if(geoCache[pieceStyle+type])return geoCache[pieceStyle+type];
-  var g=[];
-  if(type==='p'){ /* short pawn, big round head */
-    g.push(lathe([[0.001,0],[0.30,0],[0.30,0.05],[0.17,0.10],[0.14,0.24],[0.20,0.28],[0.20,0.32],[0.12,0.35]]));
-    var h=new THREE.SphereGeometry(0.15,20,16);h.translate(0,0.48,0);g.push(h);
-  }else if(type==='r'){ /* crenellated tower */
-    g.push(lathe([[0.001,0],[0.32,0],[0.32,0.05],[0.20,0.12],[0.18,0.50],[0.24,0.56],[0.24,0.62],[0.30,0.62],[0.30,0.74],[0.001,0.74]]));
-    for(var i=0;i<4;i++){var b=new THREE.BoxGeometry(0.13,0.12,0.11);var a=i*Math.PI/2;b.translate(Math.cos(a)*0.235,0.79,Math.sin(a)*0.235);g.push(b)}
-  }else if(type==='b'){ /* tall bishop, pointed mitre with slash nick */
-    g.push(lathe([[0.001,0],[0.30,0],[0.30,0.05],[0.16,0.11],[0.13,0.46],[0.22,0.52],[0.155,0.60],[0.09,0.76],[0.015,0.86]]));
-    var t=new THREE.SphereGeometry(0.075,14,12);t.translate(0,0.91,0);g.push(t);
-    var sl=new THREE.BoxGeometry(0.03,0.18,0.12);sl.rotateZ(0.6);sl.translate(0.05,0.82,0);g.push(sl);
-  }else if(type==='q'){ /* queen: coronet of spikes */
-    g.push(lathe([[0.001,0],[0.335,0],[0.335,0.05],[0.175,0.12],[0.155,0.52],[0.26,0.60],[0.19,0.66],[0.22,0.74],[0.26,0.80],[0.10,0.83],[0.001,0.83]]));
-    for(var j=0;j<8;j++){var cn=new THREE.ConeGeometry(0.05,0.16,8);var a2=j*Math.PI/4;cn.translate(Math.cos(a2)*0.21,0.94,Math.sin(a2)*0.21);g.push(cn)}
-    var c=new THREE.SphereGeometry(0.085,14,12);c.translate(0,1.02,0);g.push(c);
-  }else if(type==='k'){ /* king: tallest, bold cross */
-    g.push(lathe([[0.001,0],[0.335,0],[0.335,0.05],[0.175,0.12],[0.155,0.54],[0.26,0.62],[0.185,0.68],[0.215,0.76],[0.25,0.82],[0.12,0.85],[0.001,0.85]]));
-    var v1=new THREE.BoxGeometry(0.10,0.30,0.10);v1.translate(0,1.00,0);g.push(v1);
-    var v2=new THREE.BoxGeometry(0.26,0.095,0.10);v2.translate(0,1.03,0);g.push(v2);
-  }else if(type==='n'){ /* knight: horse head profile */
-    g.push(lathe([[0.001,0],[0.31,0],[0.31,0.05],[0.195,0.12],[0.175,0.26],[0.235,0.32],[0.001,0.32]]));
-    var s2=new THREE.Shape();
-    s2.moveTo(-0.17,0.00);s2.lineTo(0.13,0.00);s2.lineTo(0.18,0.08);s2.lineTo(0.22,0.18);
-    s2.lineTo(0.25,0.30);s2.lineTo(0.22,0.40);s2.lineTo(0.16,0.47);s2.lineTo(0.13,0.57);
-    s2.lineTo(0.07,0.50);s2.lineTo(-0.02,0.53);s2.lineTo(-0.10,0.50);s2.lineTo(-0.155,0.43);
-    s2.lineTo(-0.13,0.30);s2.lineTo(-0.17,0.14);s2.closePath();
-    var ex=new THREE.ExtrudeGeometry(s2,{depth:0.20,bevelEnabled:true,bevelThickness:0.02,bevelSize:0.02,bevelSegments:2});
-    ex.translate(0,0.30,-0.10);
-    g.push(ex);
+  var g=[],i,a;
+  g.push(lathe(PROF[type]));
+  if(type==='p'){
+    var hd=new THREE.SphereGeometry(0.135,28,22);hd.scale(1,1.05,1);hd.translate(0,0.545,0);g.push(hd);
+  }else if(type==='r'){
+    for(i=0;i<6;i++){var mr=new THREE.BoxGeometry(0.082,0.084,0.070);a=i*Math.PI/3;mr.rotateY(-a);mr.translate(Math.cos(a)*0.198,0.760,Math.sin(a)*0.198);g.push(mr)}
+  }else if(type==='b'){
+    var bt=new THREE.SphereGeometry(0.044,20,16);bt.translate(0,0.952,0);g.push(bt);
+    var sl=new THREE.BoxGeometry(0.024,0.16,0.085);sl.rotateZ(0.62);sl.translate(0.040,0.822,0);g.push(sl);
+  }else if(type==='q'){
+    for(i=0;i<9;i++){var cn=new THREE.ConeGeometry(0.038,0.098,10);a=i*Math.PI*2/9;cn.translate(Math.cos(a)*0.162,0.962,Math.sin(a)*0.162);g.push(cn)}
+    var orb=new THREE.SphereGeometry(0.052,20,16);orb.translate(0,1.012,0);g.push(orb);
+  }else if(type==='k'){
+    var v1=new THREE.BoxGeometry(0.072,0.212,0.072);v1.translate(0,1.056,0);g.push(v1);
+    var v2=new THREE.BoxGeometry(0.190,0.068,0.072);v2.translate(0,1.076,0);g.push(v2);
+  }else if(type==='n'){
+    g.push(knightHead());
   }
-  if(pieceStyle==='royal'){var collar=new THREE.CylinderGeometry(.35,.37,.07,32);collar.translate(0,.075,0);g.push(collar)}
-  g.forEach(function(geo){geo.scale(pieceStyle==='modern'?1.10:1.20,pieceStyle==='modern'?1.22:1.14,pieceStyle==='modern'?1.10:1.20)});
+  if(pieceStyle==='royal'){var collar=new THREE.CylinderGeometry(0.30,0.33,0.06,40);collar.translate(0,0.062,0);g.push(collar)}
+  var sx=pieceStyle==='modern'?0.94:1.0, sy=pieceStyle==='modern'?1.06:1.0;
+  g.forEach(function(geo){geo.scale(sx,sy,sx)});
   geoCache[pieceStyle+type]=g;
   return g;
 }
@@ -116,7 +127,7 @@ function woodPair(base,grain,streaks){
 }
 function mats(color){
  var key=themeKey+color;if(matCache[key])return matCache[key];var p=PALETTES[themeKey]||PALETTES.walnut;
- var opts={envMap:reflectionEnv(),envMapIntensity:.35,color:color==='w'?p.w:p.b,metalness:p.metal||.08,roughness:themeKey==='crystal'?.18:.40,clearcoat:.45};
+ var opts={envMap:reflectionEnv(),envMapIntensity:.95,color:color==='w'?p.w:p.b,metalness:themeKey==='crystal'?.12:.10,roughness:themeKey==='crystal'?.16:.26,clearcoat:.85,clearcoatRoughness:.08,sheen:.25,sheenRoughness:.5,sheenColor:new THREE.Color(color==='w'?0xfff4d8:0x6a5a44)};
  if(p.wood){var tx=woodPair(color==='w'?'#e2d0a6':'#241f1a',color==='w'?'122,96,58':'105,84,60',color==='w'?10:18);opts.color=0xffffff;opts.map=tx.map;opts.bumpMap=tx.bump;opts.bumpScale=.012}
  if(themeKey==='crystal'){opts.transmission=.25;opts.thickness=.6;opts.roughness=.10;opts.ior=1.45}
  return matCache[key]=new THREE.MeshPhysicalMaterial(opts);
@@ -145,24 +156,34 @@ function init(){
   scene=new THREE.Scene();
   scene.background=new THREE.Color(0x0b0b10);
   scene.fog=new THREE.Fog(0x0b0b10,16,30);
-  var S=4.60,camH=12; /* half-extent: gold rim flush to the frame; camera height */
-  camera=new THREE.OrthographicCamera(-S,S,S,-S,0.1,60);
-  camera.up.set(0,0,-1);
-  camera.position.set(0,camH,0);
-  camera.lookAt(0,0,0);
+  var S=4.96,camH=12; /* half-extent: board fills the width, head-room above the back rank for upright pieces */
+  if(window.__rvView==='tilt'){
+    TILT=true;var EL=Number(window.__rvEl||54)*Math.PI/180,D=18;
+    S=Number(window.__rvS2||4.55);
+    camera=new THREE.OrthographicCamera(-S,S,S,-S,0.1,90);
+    camera.up.set(0,1,0);
+    camera.position.set(0,Math.sin(EL)*D,Math.cos(EL)*D);
+    camera.lookAt(0,0,0);
+  }else{
+    camera=new THREE.OrthographicCamera(-S,S,S,-S,0.1,60);
+    camera.up.set(0,0,-1);
+    camera.position.set(0,camH,0);
+    camera.lookAt(0,0,0);
+  }
   window.__rvS=S;
   raycaster=new THREE.Raycaster();
   planeY0=new THREE.Plane(new THREE.Vector3(0,1,0),0);
 
-  var hemi=ambientLight=new THREE.HemisphereLight(0xfff3dd,0x1a1208,0.45);scene.add(hemi);
-  var dir=mainLight=new THREE.DirectionalLight(0xffe9c0,1.1);
+  var hemi=ambientLight=new THREE.HemisphereLight(0xfff6e4,0x1c1409,0.34);scene.add(hemi);
+  var dir=mainLight=new THREE.DirectionalLight(0xfff1d4,1.45);
   dir.position.set(4.5,9,2.5);dir.castShadow=true;
   dir.shadow.mapSize.set(2048,2048);
   dir.shadow.camera.left=-6;dir.shadow.camera.right=6;dir.shadow.camera.top=6;dir.shadow.camera.bottom=-6;
   dir.shadow.camera.far=24;dir.shadow.bias=-0.0004;
   scene.add(dir);
   var accent=new THREE.PointLight(0xd4af37,0.28,40);accent.position.set(-6,3.5,-6);scene.add(accent);
-  var fill=new THREE.DirectionalLight(0xbfd4ff,0.16);fill.position.set(-4.5,7,-5);scene.add(fill);
+  var fill=new THREE.DirectionalLight(0xcfe0ff,0.22);fill.position.set(-5,6,-5.5);scene.add(fill);
+  var rim=new THREE.DirectionalLight(0xffe3b0,0.50);rim.position.set(-4,4,7);scene.add(rim);
 
   boardGroup=new THREE.Group();pieceGroup=new THREE.Group();hlGroup=new THREE.Group();fxGroup=new THREE.Group();
   scene.add(boardGroup);scene.add(pieceGroup);scene.add(hlGroup);scene.add(fxGroup);
@@ -208,8 +229,9 @@ function init(){
 }
 var obliqueM=null;
 function applyProj(){
-  if(!obliqueM){var b=0.52,h=12;obliqueM=new THREE.Matrix4().set(1,0,0,0, 0,1,b,h*b, 0,0,1,0, 0,0,0,1)}
   camera.updateProjectionMatrix();
+  if(TILT){camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();return}
+  if(!obliqueM){var b=OBLIQUE,h=12;obliqueM=new THREE.Matrix4().set(1,0,0,0, 0,1,b,h*b-SHIFT, 0,0,1,0, 0,0,0,1)}
   camera.projectionMatrix.multiply(obliqueM);
   camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();
 }
@@ -217,7 +239,7 @@ function resize(){
   if(!renderer||!containerEl)return;
   var w=containerEl.clientWidth||300,h=containerEl.clientHeight||300;
   renderer.setSize(w,h,false);
-  var S=window.__rvS||4.60,a=w/h;
+  var S=window.__rvS||4.96,a=w/h;
   camera.left=-S*a;camera.right=S*a;camera.top=S;camera.bottom=-S;
   applyProj();
 }
