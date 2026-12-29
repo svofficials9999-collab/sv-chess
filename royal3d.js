@@ -176,11 +176,11 @@ function loadSprites(){
 function createPiece(type,color){
   var grp=new THREE.Group();
   var code=(color==='w'?'w':'b')+type;
-  var qh=512.0/318.5;
+  var qh=1.45,qw=qh*1.30;
   var tex=SPR[code];
   if(tex&&!sprFailed[code]){
     var mat=new THREE.MeshBasicMaterial({map:tex,transparent:true,alphaTest:0.5,side:THREE.DoubleSide,depthWrite:true});
-    var q=new THREE.Mesh(new THREE.PlaneGeometry(qh,qh),mat);
+    var q=new THREE.Mesh(new THREE.PlaneGeometry(qw,qh),mat);
     q.position.set(0,qh/2-0.044,0);q.userData.sprite=true;
     grp.add(q);
   }else{
