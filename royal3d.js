@@ -15,17 +15,20 @@
   } catch (e) { RV3.supported = false; }
   if (!RV3.supported) { stub(); return; }
 
-  /* ---- geometry: real Staunton profiles, 1 unit = one square ---- */
+  /* ---- geometry: real Staunton profiles, 1 unit = one square.
+     Every type carries a top feature that reads by silhouette from straight above:
+     rook square battlements, knight horse head, bishop mitre with slit, queen crown
+     points, king cross, pawn ball. ---- */
   var PROF = {
-    p: [[0.0001,0],[0.185,0],[0.272,0.010],[0.300,0.042],[0.300,0.078],[0.274,0.102],[0.205,0.122],[0.168,0.142],[0.140,0.205],[0.133,0.300],[0.140,0.372],[0.172,0.416],[0.186,0.440],[0.156,0.470],[0.126,0.500],[0.140,0.540],[0.160,0.582],[0.150,0.620],[0.0001,0.620]],
-    r: [[0.0001,0],[0.205,0],[0.302,0.010],[0.330,0.045],[0.330,0.082],[0.302,0.108],[0.236,0.130],[0.216,0.152],[0.206,0.262],[0.200,0.520],[0.206,0.642],[0.236,0.702],[0.286,0.742],[0.300,0.782],[0.306,0.822],[0.310,0.980],[0.310,1.006],[0.256,1.006],[0.248,0.900],[0.0001,0.900]],
-    b: [[0.0001,0],[0.195,0],[0.292,0.010],[0.320,0.045],[0.320,0.082],[0.292,0.108],[0.224,0.130],[0.202,0.152],[0.182,0.262],[0.174,0.500],[0.182,0.650],[0.216,0.722],[0.256,0.762],[0.264,0.792],[0.232,0.818],[0.196,0.842],[0.186,0.882],[0.196,0.942],[0.186,1.032],[0.150,1.122],[0.100,1.202],[0.050,1.256],[0.0001,1.272]],
-    q: [[0.0001,0],[0.200,0],[0.300,0.010],[0.330,0.046],[0.330,0.084],[0.300,0.110],[0.230,0.132],[0.206,0.155],[0.186,0.280],[0.178,0.560],[0.186,0.720],[0.222,0.790],[0.264,0.832],[0.272,0.862],[0.240,0.888],[0.202,0.912],[0.192,0.948],[0.222,1.010],[0.252,1.086],[0.262,1.150],[0.238,1.184],[0.180,1.208],[0.146,1.226],[0.0001,1.226]],
-    k: [[0.0001,0],[0.205,0],[0.306,0.010],[0.338,0.048],[0.338,0.086],[0.306,0.112],[0.236,0.134],[0.210,0.158],[0.190,0.290],[0.182,0.600],[0.190,0.760],[0.226,0.830],[0.268,0.872],[0.276,0.902],[0.244,0.928],[0.206,0.952],[0.196,0.988],[0.226,1.050],[0.256,1.130],[0.266,1.196],[0.242,1.230],[0.184,1.256],[0.150,1.274],[0.0001,1.274]],
-    n: [[0.0001,0],[0.195,0],[0.292,0.010],[0.320,0.045],[0.320,0.082],[0.292,0.108],[0.228,0.130],[0.214,0.155],[0.232,0.210],[0.240,0.250],[0.222,0.276],[0.0001,0.276]]
+    p: [[0.0001,0],[0.190,0],[0.290,0.012],[0.320,0.048],[0.320,0.086],[0.290,0.112],[0.215,0.134],[0.175,0.158],[0.150,0.230],[0.142,0.330],[0.150,0.420],[0.185,0.470],[0.200,0.500],[0.165,0.535],[0.140,0.560],[0.0001,0.560]],
+    r: [[0.0001,0],[0.215,0],[0.330,0.012],[0.365,0.050],[0.365,0.090],[0.330,0.118],[0.255,0.142],[0.235,0.170],[0.225,0.300],[0.218,0.620],[0.228,0.760],[0.262,0.820],[0.290,0.870],[0.290,0.930],[0.0001,0.930]],
+    b: [[0.0001,0],[0.205,0],[0.310,0.012],[0.340,0.048],[0.340,0.088],[0.310,0.114],[0.240,0.138],[0.216,0.164],[0.196,0.300],[0.188,0.620],[0.196,0.780],[0.232,0.850],[0.246,0.900],[0.220,0.940],[0.196,0.980],[0.186,1.060],[0.176,1.180],[0.130,1.300],[0.070,1.400],[0.0001,1.440]],
+    q: [[0.0001,0],[0.210,0],[0.320,0.012],[0.352,0.050],[0.352,0.092],[0.320,0.118],[0.248,0.142],[0.224,0.168],[0.204,0.310],[0.196,0.640],[0.204,0.820],[0.240,0.890],[0.270,0.930],[0.286,0.960],[0.250,0.990],[0.220,1.010],[0.0001,1.010]],
+    k: [[0.0001,0],[0.215,0],[0.326,0.012],[0.358,0.052],[0.358,0.094],[0.326,0.120],[0.252,0.144],[0.228,0.170],[0.208,0.320],[0.200,0.660],[0.208,0.840],[0.244,0.910],[0.274,0.950],[0.290,0.980],[0.254,1.010],[0.224,1.030],[0.0001,1.030]],
+    n: [[0.0001,0],[0.210,0],[0.318,0.012],[0.348,0.050],[0.348,0.090],[0.318,0.116],[0.248,0.140],[0.232,0.168],[0.250,0.220],[0.258,0.265],[0.238,0.290],[0.0001,0.290]]
   };
   function lathe(pts, seg) {
-    return new THREE.LatheGeometry(pts.map(function (p) { return new THREE.Vector2(p[0], p[1]); }), seg || 36);
+    return new THREE.LatheGeometry(pts.map(function (p) { return new THREE.Vector2(p[0], p[1]); }), seg || 40);
   }
   function knightHead() {
     var pts = [[-0.300,0.250],[-0.360,0.450],[-0.380,0.620],[-0.330,0.780],[-0.360,0.950],[-0.300,1.050],[-0.320,1.180],[-0.240,1.260],[-0.200,1.420],[-0.120,1.280],[-0.040,1.320],[0.020,1.180],[0.120,1.120],[0.220,1.020],[0.320,0.920],[0.400,0.820],[0.440,0.720],[0.450,0.640],[0.420,0.580],[0.340,0.560],[0.280,0.620],[0.220,0.540],[0.140,0.460],[0.060,0.380],[-0.020,0.300],[-0.140,0.250]];
@@ -33,44 +36,75 @@
     sh.moveTo(pts[0][0], pts[0][1]);
     for (var i = 1; i < pts.length; i++) sh.lineTo(pts[i][0], pts[i][1]);
     sh.closePath();
-    var ex = new THREE.ExtrudeGeometry(sh, { depth: 0.135, bevelEnabled: true, bevelThickness: 0.022, bevelSize: 0.020, bevelSegments: 2, curveSegments: 2 });
-    ex.translate(0, 0, -0.0675);
+    var ex = new THREE.ExtrudeGeometry(sh, { depth: 0.150, bevelEnabled: true, bevelThickness: 0.026, bevelSize: 0.024, bevelSegments: 2, curveSegments: 2 });
+    ex.translate(0, 0, -0.075);
+    /* face the far side of the board, so the head projects into the visible sweep */
+    ex.scale(1.18, 1.14, 1.12);
+    ex.rotateY(Math.PI / 2);
+    ex.translate(0, 0.150, 0);
     return ex;
   }
   var geoCache = {};
+  function acc(geo) { geo.userData = geo.userData || {}; geo.userData.acc = true; return geo; }
   function pieceGeos(type) {
     if (geoCache[type]) return geoCache[type];
     var g = [lathe(PROF[type])], i, a;
     if (type === 'p') {
-      var hd = new THREE.SphereGeometry(0.195, 24, 18); hd.scale(1, 1.02, 1); hd.translate(0, 0.815, 0); g.push(hd);
+      var hd = acc(new THREE.SphereGeometry(0.215, 26, 20)); hd.translate(0, 0.665, 0); g.push(hd);
+      var cl = acc(new THREE.CylinderGeometry(0.198, 0.198, 0.048, 24)); cl.translate(0, 0.505, 0); g.push(cl);
     } else if (type === 'r') {
-      for (i = 0; i < 6; i++) { var mr = new THREE.BoxGeometry(0.125, 0.140, 0.105); a = i * Math.PI / 3; mr.rotateY(-a); mr.translate(Math.cos(a) * 0.255, 1.070, Math.sin(a) * 0.255); g.push(mr); }
+      /* square battlement top: a castle seen from above */
+      var plate = acc(new THREE.BoxGeometry(0.620, 0.130, 0.620)); plate.translate(0, 0.985, 0); g.push(plate);
+      [[-0.215,-0.215],[0.215,-0.215],[-0.215,0.215],[0.215,0.215]].forEach(function (c) {
+        var mr = acc(new THREE.BoxGeometry(0.200, 0.400, 0.200)); mr.translate(c[0], 1.240, c[1]); g.push(mr);
+      });
     } else if (type === 'b') {
-      var bt = new THREE.SphereGeometry(0.058, 16, 12); bt.translate(0, 1.292, 0); g.push(bt);
-      var sl = new THREE.BoxGeometry(0.032, 0.230, 0.120); sl.rotateZ(0.66); sl.translate(0.055, 1.120, 0); g.push(sl);
+      var bt = acc(new THREE.SphereGeometry(0.075, 16, 12)); bt.translate(0, 1.470, 0); g.push(bt);
+      /* the mitre slit: a dark groove, so the bishop is not just a cone */
+      var sl = new THREE.BoxGeometry(0.075, 0.430, 0.360); sl.rotateZ(0.55); sl.translate(0.050, 1.235, 0);
+      sl.userData = { dark: true }; g.push(sl);
     } else if (type === 'q') {
-      for (i = 0; i < 9; i++) { var cn = new THREE.ConeGeometry(0.052, 0.135, 8); a = i * Math.PI * 2 / 9; cn.translate(Math.cos(a) * 0.192, 1.288, Math.sin(a) * 0.192); g.push(cn); }
-      var orb = new THREE.SphereGeometry(0.072, 16, 12); orb.translate(0, 1.352, 0); g.push(orb);
+      var band = acc(new THREE.CylinderGeometry(0.262, 0.240, 0.075, 28)); band.translate(0, 1.045, 0); g.push(band);
+      for (i = 0; i < 8; i++) {
+        var cn = acc(new THREE.ConeGeometry(0.080, 0.380, 10)); a = i * Math.PI * 2 / 8;
+        cn.translate(Math.cos(a) * 0.240, 1.260, Math.sin(a) * 0.240); g.push(cn);
+      }
+      var orb = acc(new THREE.SphereGeometry(0.100, 18, 14)); orb.translate(0, 1.360, 0); g.push(orb);
     } else if (type === 'k') {
-      var v1 = new THREE.BoxGeometry(0.092, 0.290, 0.092); v1.translate(0, 1.420, 0); g.push(v1);
-      var v2 = new THREE.BoxGeometry(0.255, 0.090, 0.092); v2.translate(0, 1.448, 0); g.push(v2);
+      var band2 = acc(new THREE.CylinderGeometry(0.268, 0.246, 0.075, 28)); band2.translate(0, 1.065, 0); g.push(band2);
+      for (i = 0; i < 6; i++) {
+        var cn2 = acc(new THREE.ConeGeometry(0.058, 0.190, 10)); a = i * Math.PI * 2 / 6;
+        cn2.translate(Math.cos(a) * 0.210, 1.185, Math.sin(a) * 0.210); g.push(cn2);
+      }
+      /* the cross: the clearest top-down mark of all */
+      var v1 = acc(new THREE.BoxGeometry(0.150, 0.600, 0.150)); v1.translate(0, 1.400, 0); g.push(v1);
+      var v2 = acc(new THREE.BoxGeometry(0.500, 0.150, 0.150)); v2.translate(0, 1.560, 0); g.push(v2);
     } else if (type === 'n') {
-      g.push(knightHead());
-      var eye = new THREE.SphereGeometry(0.040, 10, 8); eye.scale(1, 1, 0.55); eye.translate(0.135, 1.055, 0.062); eye.userData.eye = true; g.push(eye);
+      g.push(acc(knightHead()));
+      /* two ears at the poll: the plan shape of a horse head, which is what a
+         straight-down camera can actually show */
+      [-1, 1].forEach(function (sx) {
+        var ear = acc(new THREE.ConeGeometry(0.070, 0.240, 8));
+        ear.translate(sx * 0.082, 1.690, -0.030); g.push(ear);
+      });
+      var mane = acc(new THREE.BoxGeometry(0.090, 0.520, 0.150));
+      mane.rotateX(0.22); mane.translate(0, 1.560, -0.140); g.push(mane);
+      var eye = new THREE.SphereGeometry(0.042, 10, 8); eye.scale(1, 1, 0.55); eye.translate(0.118, 1.230, 0.078);
+      eye.userData = { dark: true }; g.push(eye);
     }
-    g.forEach(function (geo) { geo.scale(0.88, 1.15, 0.88); });
+    g.forEach(function (geo) { geo.scale(0.88, 0.98, 0.88); });
     geoCache[type] = g;
     return g;
   }
 
   /* ---- palette ---- */
   var PSETS = {
-    gold:    { w: 0xd8c8a4, b: 0x14110b, wr: 0.34, br: 0.22, wm: 0.10, bm: 0.55 },
-    crystal: { w: 0xdff2ff, b: 0x25314c, wr: 0.12, br: 0.12, wm: 0.20, bm: 0.50 },
-    marble:  { w: 0xf3f5f8, b: 0x323944, wr: 0.16, br: 0.16, wm: 0.10, bm: 0.40 },
-    wood:    { w: 0xe7d1a8, b: 0x3a2414, wr: 0.30, br: 0.28, wm: 0.08, bm: 0.20 },
-    pearl:   { w: 0xf8f3ec, b: 0x2b2b33, wr: 0.12, br: 0.12, wm: 0.22, bm: 0.52 },
-    ivory:   { w: 0xfbf4e4, b: 0x17150f, wr: 0.18, br: 0.14, wm: 0.12, bm: 0.55 }
+    gold:    { w: 0xd2bd92, b: 0x2c3d62, wr: 0.50, br: 0.32, wm: 0.05, bm: 0.36 },
+    crystal: { w: 0xd7e2ee, b: 0x2a3f62, wr: 0.26, br: 0.26, wm: 0.12, bm: 0.44 },
+    marble:  { w: 0xe2e6ee, b: 0x40495a, wr: 0.30, br: 0.26, wm: 0.08, bm: 0.36 },
+    wood:    { w: 0xdfc49a, b: 0x4b3018, wr: 0.36, br: 0.30, wm: 0.06, bm: 0.22 },
+    pearl:   { w: 0xe9e2d4, b: 0x3a3e4c, wr: 0.26, br: 0.22, wm: 0.14, bm: 0.42 },
+    ivory:   { w: 0xf0e3c6, b: 0x2e3448, wr: 0.30, br: 0.24, wm: 0.10, bm: 0.42 }
   };
   var THEMES = {
     '':        { l: '#efe6cf', d: '#0a4b39', gold: 0xd8ad35, dark: 0x07332a },
@@ -87,10 +121,10 @@
   var envMap = null, boardMesh = null, frameMeshes = [], shadowTex = null, glowTex = null, ringTex = null;
   var meshes = {}, hl = [], fxParts = [];
   var cfg = { pieces: 'gold', look: '3d', theme: '' };
-  var orient = 'w', K = 1.00, X = 4.24, camZ = -0.2;
+  var orient = 'w', K = 0.50, X = 4.24, camZ = -0.2;
   var lastState = null, raf = 0, lastT = 0, dirty = true;
-  var PS = 1.0;            /* piece scale: real Staunton proportions, king about 1.27 squares */
-  var MAXH = 1.45 * 1.15 * PS; /* knight head is the tallest silhouette */
+  var PS = 1.10;           /* piece scale: fills the square without touching the neighbour */
+  var MAXH = 1.80 * PS;    /* king cross is the tallest silhouette */
 
   function stub() {
     RV3.attach = function () {}; RV3.setActive = function () {}; RV3.setTheme = function () {};
@@ -205,10 +239,14 @@
       pm.dispose();
     } catch (e) { /* plain equirect is still a usable env map */ }
 
-    scene.add(new THREE.HemisphereLight(0xfff6e6, 0x0a0805, 0.34));
-    var key = new THREE.DirectionalLight(0xfff4dc, 1.55); key.position.set(4.5, 11, 8); scene.add(key);
-    var rim = new THREE.DirectionalLight(0xbfe6ff, 0.45); rim.position.set(-6, 7, -7); scene.add(rim);
-    var fill = new THREE.DirectionalLight(0xffdca8, 0.35); fill.position.set(-3, 3, 8); scene.add(fill);
+    scene.add(new THREE.HemisphereLight(0xfff6e6, 0x0a0805, 0.26));
+    var key = new THREE.DirectionalLight(0xfff4dc, 1.70); key.position.set(4.5, 11, 8); scene.add(key);
+    var rim = new THREE.DirectionalLight(0xbfe6ff, 0.80); rim.position.set(-6, 7, -7); scene.add(rim);
+    var fill = new THREE.DirectionalLight(0xffdca8, 0.18); fill.position.set(-3, 3, 8); scene.add(fill);
+    /* rim from the near edge: this is what keeps the dark pieces from merging */
+    var rim2 = new THREE.DirectionalLight(0xd6e8ff, 0.60); rim2.position.set(0.5, 6, 12); scene.add(rim2);
+    /* far-side light: keeps the up-screen faces of the pieces (knight head, battlements) lit */
+    var far = new THREE.DirectionalLight(0xe8f1ff, 0.85); far.position.set(-1, 9, -9); scene.add(far);
 
     shadowTex = radialTex('rgba(0,0,0,0.55)', 'rgba(0,0,0,0)', 128);
     glowTex = radialTex('rgba(120,240,255,0.95)', 'rgba(120,240,255,0)', 128);
@@ -254,7 +292,10 @@
       color: isW ? P.w : P.b,
       roughness: isW ? P.wr : P.br,
       metalness: isW ? P.wm : P.bm,
-      envMap: envMap, envMapIntensity: isW ? 1.0 : 1.25
+      envMap: envMap,
+      envMapIntensity: isW ? 0.80 : 2.00,
+      emissive: isW ? 0x120e06 : 0x0b1426,
+      emissiveIntensity: isW ? 0.05 : 0.35
     });
     try { m.color.convertSRGBToLinear(); } catch (e) {}
     return m;
@@ -265,26 +306,42 @@
   var matW = null, matB = null, matGold = null, outlineMat = null;
   function refreshMats() { matW = pieceMat('w'); matB = pieceMat('b'); matGold = goldMat(); }
 
+  var outlineW = null, outlineB = null, darkMat = null, accW = null, accB = null;
+  /* the accent tone is what makes the top of each piece readable at phone size:
+     battlements, crown points, cross, mitre tip and knight head all catch it */
+  function accentMat(color) {
+    var m = new THREE.MeshStandardMaterial({
+      color: color === 'w' ? 0xa88d5c : 0x94aad8,
+      roughness: color === 'w' ? 0.42 : 0.28,
+      metalness: color === 'w' ? 0.14 : 0.55,
+      envMap: envMap, envMapIntensity: color === 'w' ? 1.0 : 2.1
+    });
+    try { m.color.convertSRGBToLinear(); } catch (e) {}
+    return m;
+  }
   function makePiece(type, color, sq) {
     var g = new THREE.Group();
     var mat = color === 'w' ? matW : matB;
-    if (!outlineMat) outlineMat = new THREE.MeshBasicMaterial({ color: 0x120d07, side: THREE.BackSide });
+    if (!outlineW) outlineW = new THREE.MeshBasicMaterial({ color: 0x2e2410, side: THREE.BackSide });
+    if (!outlineB) outlineB = new THREE.MeshBasicMaterial({ color: 0x93b4e0, side: THREE.BackSide });
+    if (!darkMat) darkMat = new THREE.MeshStandardMaterial({ color: 0x0a0906, roughness: 0.5, metalness: 0.05 });
+    if (!accW) { accW = accentMat('w'); accB = accentMat('b'); }
+    var olMat = color === 'w' ? outlineW : outlineB;
+    var accMat = color === 'w' ? accW : accB;
     pieceGeos(type).forEach(function (geo) {
-      var m = new THREE.Mesh(geo, geo.userData && geo.userData.eye ? new THREE.MeshStandardMaterial({ color: 0x0a0906, roughness: 0.4, metalness: 0.1 }) : mat);
+      var dark = geo.userData && geo.userData.dark;
+      var m = new THREE.Mesh(geo, dark ? darkMat : (geo.userData && geo.userData.acc ? accMat : mat));
       g.add(m);
-      if (!(geo.userData && geo.userData.eye)) {
-        var ol = new THREE.Mesh(geo, outlineMat);
-        ol.scale.set(1.055, 1.012, 1.055);
+      if (!dark) {
+        var ol = new THREE.Mesh(geo, olMat);
+        ol.scale.set(1.045, 1.010, 1.045);
         ol.userData.noPick = true;
         g.add(ol);
       }
     });
-    /* thin gold collar at the base: reads as a real chess coin edge */
-    var collar = new THREE.Mesh(new THREE.CylinderGeometry(0.318, 0.318, 0.030, 30), matGold);
-    collar.position.y = 0.014; g.add(collar);
-    /* soft contact shadow (a shadow, not an oval: the piece base covers its middle) */
-    var shm = new THREE.Mesh(new THREE.PlaneGeometry(0.86, 0.86),
-      new THREE.MeshBasicMaterial({ map: shadowTex, transparent: true, opacity: 0.55, depthWrite: false }));
+    /* soft contact shadow under the foot: a shadow, not a ring */
+    var shm = new THREE.Mesh(new THREE.PlaneGeometry(0.80, 0.80),
+      new THREE.MeshBasicMaterial({ map: shadowTex, transparent: true, opacity: 0.40, depthWrite: false }));
     shm.rotation.x = -Math.PI / 2; shm.position.y = 0.004; shm.renderOrder = 1; shm.userData.shadow = true;
     g.add(shm);
     g.scale.setScalar(PS);
