@@ -36,12 +36,12 @@
     sh.moveTo(pts[0][0], pts[0][1]);
     for (var i = 1; i < pts.length; i++) sh.lineTo(pts[i][0], pts[i][1]);
     sh.closePath();
-    var ex = new THREE.ExtrudeGeometry(sh, { depth: 0.150, bevelEnabled: true, bevelThickness: 0.026, bevelSize: 0.024, bevelSegments: 2, curveSegments: 2 });
-    ex.translate(0, 0, -0.075);
-    /* face the far side of the board, so the head projects into the visible sweep */
-    ex.scale(1.18, 1.14, 1.12);
-    ex.rotateY(Math.PI / 2);
-    ex.translate(0, 0.150, 0);
+    var ex = new THREE.ExtrudeGeometry(sh, { depth: 0.190, bevelEnabled: true, bevelThickness: 0.030, bevelSize: 0.026, bevelSegments: 2, curveSegments: 2 });
+    ex.translate(0, 0, -0.095);
+    /* keep the profile in the x-y plane: the shear leans it toward the camera, so the
+       horse head is the face you see from above (rotating it edge-on made a plain bar) */
+    ex.scale(1.06, 1.22, 1.0);
+    ex.translate(0, 0.090, 0);
     return ex;
   }
   var geoCache = {};
@@ -85,10 +85,11 @@
          straight-down camera can actually show */
       [-1, 1].forEach(function (sx) {
         var ear = acc(new THREE.ConeGeometry(0.070, 0.240, 8));
-        ear.translate(sx * 0.082, 1.690, -0.030); g.push(ear);
+        ear.translate(sx * 0.090, 1.720, -0.040); g.push(ear);
       });
-      var mane = acc(new THREE.BoxGeometry(0.090, 0.520, 0.150));
-      mane.rotateX(0.22); mane.translate(0, 1.560, -0.140); g.push(mane);
+      /* mane crest along the back of the neck: the second half of the horse read */
+      var mane = acc(new THREE.BoxGeometry(0.140, 0.760, 0.210));
+      mane.rotateZ(0.14); mane.translate(-0.285, 1.130, 0); g.push(mane);
       var eye = new THREE.SphereGeometry(0.042, 10, 8); eye.scale(1, 1, 0.55); eye.translate(0.118, 1.230, 0.078);
       eye.userData = { dark: true }; g.push(eye);
     }
@@ -99,8 +100,8 @@
 
   /* ---- palette ---- */
   var PSETS = {
-    gold:    { w: 0xd2bd92, b: 0x2c3d62, wr: 0.50, br: 0.32, wm: 0.05, bm: 0.36 },
-    crystal: { w: 0xd7e2ee, b: 0x2a3f62, wr: 0.26, br: 0.26, wm: 0.12, bm: 0.44 },
+    gold:    { w: 0xd2bd92, b: 0x1e2f4f, wr: 0.50, br: 0.32, wm: 0.05, bm: 0.36 },
+    crystal: { w: 0xd7e2ee, b: 0x1e3050, wr: 0.26, br: 0.26, wm: 0.12, bm: 0.44 },
     marble:  { w: 0xe2e6ee, b: 0x40495a, wr: 0.30, br: 0.26, wm: 0.08, bm: 0.36 },
     wood:    { w: 0xdfc49a, b: 0x4b3018, wr: 0.36, br: 0.30, wm: 0.06, bm: 0.22 },
     pearl:   { w: 0xe9e2d4, b: 0x3a3e4c, wr: 0.26, br: 0.22, wm: 0.14, bm: 0.42 },
@@ -311,7 +312,7 @@
      battlements, crown points, cross, mitre tip and knight head all catch it */
   function accentMat(color) {
     var m = new THREE.MeshStandardMaterial({
-      color: color === 'w' ? 0xa88d5c : 0x94aad8,
+      color: color === 'w' ? 0xa88d5c : 0x7388b8,
       roughness: color === 'w' ? 0.42 : 0.28,
       metalness: color === 'w' ? 0.14 : 0.55,
       envMap: envMap, envMapIntensity: color === 'w' ? 1.0 : 2.1
