@@ -47,6 +47,54 @@
     return ex;
   }
   var geoCache = {};
+  /* ---- real Staunton set: Poly Haven "Chess Set" by Riley Queen, CC0 ----
+     assets/pieces3d.bin holds one mesh per piece type, quantized to int16.
+     Nothing here is hand-modelled: the silhouettes come from the sculpt. */
+  var modelGeos = null, modelLoading = false;
+  var SQM = 17.27;                 /* model units -> one board square = 1.0 */
+  function parsePieces(buf) {
+    var dv = new DataView(buf);
+    if (dv.byteLength < 12 || dv.getUint8(0) !== 82 || dv.getUint8(1) !== 86 || dv.getUint8(2) !== 51 || dv.getUint8(3) !== 80) return null;
+    var o = 6, n = dv.getUint16(4, true), out = {};
+    for (var k = 0; k < n; k++) {
+      var t = String.fromCharCode(dv.getUint8(o)); o += 2;
+      var nv = dv.getUint32(o, true); o += 4;
+      var ni = dv.getUint32(o, true); o += 4;
+      var mn = [dv.getFloat32(o, true), dv.getFloat32(o + 4, true), dv.getFloat32(o + 8, true)]; o += 12;
+      var sc = [dv.getFloat32(o, true), dv.getFloat32(o + 4, true), dv.getFloat32(o + 8, true)]; o += 12;
+      var pos = new Float32Array(nv * 3), nor = new Float32Array(nv * 3);
+      for (var i = 0; i < nv * 3; i++) pos[i] = (mn[i % 3] + dv.getInt16(o + i * 2, true) * sc[i % 3]) * SQM;
+      o += nv * 6;
+      for (var j = 0; j < nv * 3; j++) nor[j] = dv.getInt8(o + j) / 127;
+      o += nv * 3;
+      var idx = new Uint16Array(ni);
+      for (var q = 0; q < ni; q++) idx[q] = dv.getUint16(o + q * 2, true);
+      o += ni * 2;
+      var g = new THREE.BufferGeometry();
+      g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+      g.setAttribute('normal', new THREE.BufferAttribute(nor, 3));
+      g.setIndex(new THREE.BufferAttribute(idx, 1));
+      g.computeBoundingSphere();
+      out[t] = g;
+    }
+    return out;
+  }
+  function loadModels() {
+    if (modelGeos || modelLoading) return;
+    modelLoading = true;
+    try {
+      fetch('assets/pieces3d.bin').then(function (r) { return r.arrayBuffer(); }).then(function (b) {
+        var g = parsePieces(b);
+        if (g && g.k) { modelGeos = g; rebuild(); }
+      }).catch(function () { modelLoading = false; });
+    } catch (e) { modelLoading = false; }
+  }
+  function rebuild() {
+    Object.keys(meshes).forEach(function (sq) { pieceGroup.remove(meshes[sq]); });
+    meshes = {};
+    if (lastState) sync(lastState);
+    dirty = true;
+  }
   function acc(geo) { geo.userData = geo.userData || {}; geo.userData.acc = true; return geo; }
   function pieceGeos(type) {
     if (geoCache[type]) return geoCache[type];
@@ -224,11 +272,6 @@
   function build() {
     scene = new THREE.Scene();
     root = new THREE.Group();
-    /* the shear: a piece's height is folded into board depth, so the camera can stay
-       straight above and the board stays an exact rectangle */
-    var sh = new THREE.Matrix4();
-    sh.set(1, 0, 0, 0,  0, 1, 0, 0,  0, -K, 1, 0,  0, 0, 0, 1);
-    root.applyMatrix4(sh);
     scene.add(root);
 
     boardGroup = new THREE.Group(); pieceGroup = new THREE.Group();
@@ -331,7 +374,11 @@
     if (!accW) { accW = accentMat('w'); accB = accentMat('b'); }
     var olMat = color === 'w' ? outlineW : outlineB;
     var accMat = color === 'w' ? accW : accB;
-    pieceGeos(type).forEach(function (geo) {
+    if (modelGeos && modelGeos[type]) {
+      g.add(new THREE.Mesh(modelGeos[type], mat));
+      var olm = new THREE.Mesh(modelGeos[type], olMat);
+      olm.scale.set(1.02, 1.008, 1.02); olm.userData.noPick = true; g.add(olm);
+    } else pieceGeos(type).forEach(function (geo) {
       var dark = geo.userData && geo.userData.dark;
       var m = new THREE.Mesh(geo, dark ? darkMat : (geo.userData && geo.userData.acc ? accMat : mat));
       g.add(m);
@@ -510,24 +557,29 @@
   }
 
   /* ---- camera fit ---- */
+  var ELEV = 48 * Math.PI / 180;   /* degrees above the board: pieces stand up, all ranks visible */
   function fit() {
     if (!camera || !el) return;
     var w = el.clientWidth || 320, h = el.clientHeight || 340;
-    var Y = X * h / w;
-    var topNeed = 4.22 + K * MAXH + 0.06, botNeed = 4.30;
-    var span = 2 * Y;
-    if (span < topNeed + botNeed) {
-      /* short canvas: reduce the shear rather than clip a piece */
-      K = Math.max(0.30, (span - 4.22 - 0.06 - botNeed) / MAXH);
-      var sh = new THREE.Matrix4();
-      sh.set(1, 0, 0, 0, 0, 1, 0, 0, 0, -K, 1, 0, 0, 0, 0, 1);
-      root.matrix.copy(sh); root.matrixAutoUpdate = false; root.matrixWorldNeedsUpdate = true;
-      topNeed = 4.22 + K * MAXH + 0.06;
-    }
-    camZ = (botNeed - topNeed) / 2;
-    camera.left = -X; camera.right = X; camera.top = Y; camera.bottom = -Y;
-    camera.position.set(0, 20, camZ);
-    camera.lookAt(0, 0, camZ);
+    var R = 26;
+    camera.up.set(0, 1, 0);
+    var X0 = 4.24, Y0 = X0 * h / w;
+    camera.left = -X0; camera.right = X0; camera.top = Y0; camera.bottom = -Y0;
+    camera.position.set(0, R * Math.sin(ELEV), R * Math.cos(ELEV));
+    camera.lookAt(0, 0, 0);
+    camera.updateProjectionMatrix();
+    var v = new THREE.Vector3(), bx = 0, y0 = 1e9, y1 = -1e9;
+    [[-4.16, 0, -4.16], [4.16, 0, -4.16], [-4.16, 0, 4.16], [4.16, 0, 4.16],
+     [-4.16, MAXH, -4.16], [4.16, MAXH, -4.16], [-4.16, MAXH, 4.16], [4.16, MAXH, 4.16]].forEach(function (c) {
+      v.set(c[0], c[1], c[2]).project(camera);
+      bx = Math.max(bx, Math.abs(v.x) * X0);
+      y0 = Math.min(y0, v.y * Y0); y1 = Math.max(y1, v.y * Y0);
+    });
+    var cy = (y0 + y1) / 2, bh = (y1 - y0) / 2;
+    var Xn = bx / 0.995, Yn = Xn * h / w;
+    if (Yn < bh / 0.995) { Yn = bh / 0.995; Xn = Yn * w / h; }
+    X = Xn;
+    camera.left = -X; camera.right = X; camera.top = cy + Yn; camera.bottom = cy - Yn;
     camera.updateProjectionMatrix();
     renderer.setSize(w, h, false);
     dirty = true;
@@ -588,9 +640,10 @@
     el = container;
     raycaster = new THREE.Raycaster();
     camera = new THREE.OrthographicCamera(-X, X, X, -X, 0.1, 60);
-    camera.up.set(0, 0, -1);
+    camera.up.set(0, 1, 0);
     build();
     refreshMats();
+    loadModels();
     if (lastState) sync(lastState);
     fit();
     renderer.domElement.addEventListener('pointerdown', onDown);
