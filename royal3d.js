@@ -150,7 +150,7 @@
 
   /* ---- palette ---- */
   var PSETS = {
-    gold:    { w: 0xb89b66, b: 0x1e2f4f, wr: 0.22, br: 0.28, wm: 0.10, bm: 0.34 },
+    gold:    { w: 0xa4894f, b: 0x1e2f4f, wr: 0.20, br: 0.28, wm: 0.10, bm: 0.34 },
     crystal: { w: 0xd7e2ee, b: 0x1e3050, wr: 0.26, br: 0.26, wm: 0.12, bm: 0.44 },
     marble:  { w: 0xe2e6ee, b: 0x40495a, wr: 0.30, br: 0.26, wm: 0.08, bm: 0.36 },
     wood:    { w: 0xdfc49a, b: 0x4b3018, wr: 0.36, br: 0.30, wm: 0.06, bm: 0.22 },
@@ -386,7 +386,7 @@
       g.add(mm0);
       var olm = new THREE.Mesh(modelGeos[type], olMat);
       if (type === 'n') olm.rotation.y = -0.62;
-      var ow = color === 'w' ? 1.055 : 1.022;
+      var ow = color === 'w' ? 1.085 : 1.022;
       olm.scale.set(ow, 1.006, ow); olm.userData.noPick = true; g.add(olm);
     } else pieceGeos(type).forEach(function (geo) {
       var dark = geo.userData && geo.userData.dark;
@@ -401,7 +401,7 @@
     });
     /* soft contact shadow under the foot: a shadow, not a ring */
     var shm = new THREE.Mesh(new THREE.PlaneGeometry(0.92, 0.92),
-      new THREE.MeshBasicMaterial({ map: shadowTex, transparent: true, opacity: color === 'w' ? 0.62 : 0.46, depthWrite: false }));
+      new THREE.MeshBasicMaterial({ map: shadowTex, transparent: true, opacity: color === 'w' ? 0.76 : 0.46, depthWrite: false }));
     shm.rotation.x = -Math.PI / 2; shm.position.y = 0.004; shm.renderOrder = 1; shm.userData.shadow = true;
     g.add(shm);
     g.scale.setScalar(PS);
