@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>ROYAL CHESS</title>
-<meta name="app-version" content="2.2.6">
+<meta name="app-version" content="2.2.7">
 <meta name="theme-color" content="#191307">
 <meta name="description" content="ROYAL CHESS - a luxury free chess game. Play 2 players on one phone or against the computer at 5 levels up to Expert. English + Telugu. Created by D. Srinivas.">
 <meta property="og:title" content="ROYAL CHESS - Free Luxury Chess">
@@ -503,7 +503,44 @@ const sBtn=document.getElementById('soundbtn');
 function updSoundIcon(){sBtn.innerHTML=SOUND?'&#128266;':'&#128263;';sBtn.title=t(SOUND?'sound_on':'sound_off')}
 sBtn.onclick=()=>{SOUND=!SOUND;localStorage.setItem('svchess.sound',SOUND?'1':'0');updSoundIcon();sfx('btn')};
 updSoundIcon();
-document.body.addEventListener('pointerdown',()=>ac(),{once:true});
+document.body.addEventListener('pointerdown',()=>{ac();primeVoice()},{once:true});
+
+/* ============ spoken announcements (checkmate) ============ */
+const SYN=('speechSynthesis' in window)?window.speechSynthesis:null;
+let VOICE_PRIMED=false;
+function voiceList(){try{return SYN?(SYN.getVoices()||[]):[]}catch(e){return[]}}
+function pickVoice(){
+  const vs=voiceList();if(!vs.length)return null;
+  for(const lang of ['en-in','en-gb','en-us']){
+    const same=vs.filter(v=>(v.lang||'').replace('_','-').toLowerCase()===lang);
+    if(same.length)return same.find(v=>/male|rishi|david|daniel|george|arthur/i.test(v.name||''))||same[0];
+  }
+  return vs.find(v=>/^en/i.test(v.lang||''))||null;
+}
+/* one silent word on the first tap unlocks speech on Chrome Android, like the effect sounds */
+function primeVoice(){
+  if(!SYN||VOICE_PRIMED)return;
+  try{voiceList();const u=new SpeechSynthesisUtterance(' ');u.volume=0;u.rate=2;SYN.speak(u);VOICE_PRIMED=true}catch(e){}
+}
+function say(text){
+  if(!SYN||!text)return false;
+  try{
+    if(SYN.paused)SYN.resume();
+    const u=new SpeechSynthesisUtterance(text);
+    const v=pickVoice();
+    if(v){u.voice=v;u.lang=v.lang||'en-IN'}else{u.lang='en-IN'}
+    u.rate=.92;u.pitch=1;u.volume=1;
+    SYN.cancel();SYN.speak(u);
+    return true;
+  }catch(e){return false}
+}
+function stopSpeech(){try{if(SYN)SYN.cancel()}catch(e){}}
+function announceCheckmate(){
+  if(!SOUND)return;
+  if((window.RCSettings&&window.RCSettings.effects!==undefined?window.RCSettings.effects:1)<=0)return;
+  say('Checkmate');
+}
+
 
 /* ============ engine (Stockfish worker + offline fallback) ============ */
 const LEVELS=[
@@ -639,6 +676,7 @@ function posRecord(c){const k=posKey(c);POSMAP[k]=(POSMAP[k]||0)+1;if(POSMAP[k]>
 function posUnrecord(c){const k=posKey(c);if(POSMAP[k])POSMAP[k]--;let m=0;for(const q in POSMAP)if(POSMAP[q]>m)m=POSMAP[q];POSCOUNT=Math.max(m,1)}
 function newGame(o){
   document.getElementById('promo').style.display='none';document.getElementById('confirm').style.display='none';
+  stopSpeech();
   POSMAP={};POSCOUNT=1;netDrawPending=false;
   G={chess:new Chess(),mode:o.mode,level:o.level,human:o.human,names:o.names||{w:'Player 1',b:'Player 2'},
      base:o.clock,inc:o.inc,time:{w:o.clock*1000,b:o.clock*1000},active:true,over:false,
@@ -890,6 +928,7 @@ function finishGame(result,reason){
   document.getElementById('go-title').textContent=title;
   document.getElementById('go-body').textContent=reason;
   document.getElementById('gameover').style.display='flex';
+  if(reason===t('checkmate'))announceCheckmate();
 }
 
 /* ============ modals ============ */

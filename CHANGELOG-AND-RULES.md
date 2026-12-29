@@ -134,3 +134,9 @@ Live: https://svofficials9999-collab.github.io/sv-chess/
 - Owner marked the board and requested a different colour. Royal Gold and Crystal board squares now use emerald green + ivory, retaining their existing distinct piece materials and frame, all other themes and gameplay.
 - Same palette in lightweight 2D. Crystal's old blue/grey squares no longer remain in its 3D view. Existing theme IDs, settings and saved games are unchanged; no forced theme reset.
 - Cache v47. Verified 32 pieces in each 3D palette, Telugu/English mobile screens, 320/393/430 layouts, 2D fallback and CPU legal reply/save/reload/resume.
+
+## 2.2.7 - 29 December 2026 spoken checkmate
+- Owner asked for the app to say "Checkmate" out loud when the game ends in mate (he had just lost to the computer): the word is spoken at the moment mate is reached, for both endings - the player winning and the computer winning, in two-player and two-phone games too.
+- Uses the phone's own speech engine (Web Speech API), so nothing is downloaded and no service or account is involved. The first tap on the app primes speech the same way it already primes the effect sounds, so Chrome on Android does not block it as autoplay. The existing sound toggle and effects volume still silence it; draws, resignations and time-outs stay silent as before.
+- No layout, button, wording, board, piece, engine, netplay, saved-game or theme change. Existing move, capture, check, castle, promotion, win and lose sounds untouched.
+- Cache v48, app 2.2.7. Verified in Chrome: real fool's mate in two-player mode speaks once, computer-wins mate speaks, Telugu mode speaks, draw and muted play stay silent, zero JS errors, effect sounds still firing.
