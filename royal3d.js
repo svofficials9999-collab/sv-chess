@@ -176,12 +176,12 @@ function loadSprites(){
 function createPiece(type,color){
   var grp=new THREE.Group();
   var code=(color==='w'?'w':'b')+type;
-  var qh=1.45,qw=qh*1.30;
+  var qh=0.95,qw=qh*1.55;
   var tex=SPR[code];
   if(tex&&!sprFailed[code]){
     var mat=new THREE.MeshBasicMaterial({map:tex,transparent:true,alphaTest:0.5,side:THREE.DoubleSide,depthWrite:true});
     var q=new THREE.Mesh(new THREE.PlaneGeometry(qw,qh),mat);
-    q.position.set(0,qh/2,0);q.userData.sprite=true;
+    q.position.set(0,qh/2,0.5);q.userData.sprite=true;
     grp.add(q);
   }else{
     var om=outline();
@@ -194,7 +194,7 @@ function createPiece(type,color){
     });
   }
   var sh=window.__rvNoShadow?new THREE.Group():new THREE.Mesh(new THREE.PlaneGeometry(0.56,0.56),new THREE.MeshBasicMaterial({map:contactTexture(),transparent:true,opacity:0.9,depthWrite:false,color:0x000000}));
-  sh.rotation.x=-Math.PI/2;sh.position.y=0.006;sh.renderOrder=1;sh.userData.fixed=true;
+  sh.rotation.x=-Math.PI/2;sh.position.set(0,0.006,0.34);sh.renderOrder=1;sh.userData.fixed=true;
   grp.add(sh);
   grp.userData={type:type,color:color};
   return grp;
@@ -289,7 +289,7 @@ function applyProj(){
 function coordOverlay(w){
   if(!w||document.getElementById('rv3d-coords'))return;
   var ov=document.createElement('div');ov.id='rv3d-coords';
-  ov.style.cssText='position:absolute;left:0;right:0;bottom:0;height:88%;pointer-events:none;z-index:3;display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(8,1fr)';
+  ov.style.cssText='position:absolute;left:2.5%;right:2.5%;top:11%;bottom:1.1%;pointer-events:none;z-index:3;display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(8,1fr)';
   var h='';
   for(var r=8;r>=1;r--)for(var f=0;f<8;f++){
     h+='<div style="position:relative">';
