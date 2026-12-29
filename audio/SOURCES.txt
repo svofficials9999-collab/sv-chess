@@ -1,14 +1,51 @@
-Solace by Scott Buckley - released under CC-BY 4.0. www.scottbuckley.com.au
-Source: https://www.scottbuckley.com.au/library/solace/
-Downloaded from: https://www.scottbuckley.com.au/library/wp-content/uploads/2020/05/sb_solace.mp3
-License: https://creativecommons.org/licenses/by/4.0/
+ROYAL CHESS - audio sources and licences
+
+MUSIC (four melody tracks, played one after another; all Creative Commons Attribution 4.0)
+
+1. Solace by Scott Buckley
+   Source: https://www.scottbuckley.com.au/library/solace/
+   Downloaded from: https://www.scottbuckley.com.au/library/wp-content/uploads/2020/05/sb_solace.mp3
+   Licence: https://creativecommons.org/licenses/by/4.0/
+   Selected by the app owner on 24 October 2026 after hearing this track.
+   Local file: audio/solace-scott-buckley.mp3
+
+2. In This Moment by Scott Buckley
+   Source: https://www.scottbuckley.com.au/library/in-this-moment/
+   Downloaded from: https://www.scottbuckley.com.au/library/wp-content/uploads/2026/08/InThisMoment.mp3
+   Licence: https://creativecommons.org/licenses/by/4.0/
+   Local file: audio/in-this-moment-scott-buckley.mp3
+
+3. Home Was You by Scott Buckley
+   Source: https://www.scottbuckley.com.au/library/home-was-you/
+   Downloaded from: https://www.scottbuckley.com.au/library/wp-content/uploads/2026/07/HomeWasYou.mp3
+   Licence: https://creativecommons.org/licenses/by/4.0/
+   Local file: audio/home-was-you-scott-buckley.mp3
+
+4. Wildflowers by Scott Buckley
+   Source: https://www.scottbuckley.com.au/library/wildflowers/
+   Downloaded from: https://www.scottbuckley.com.au/library/wp-content/uploads/2025/12/Wildflowers.mp3
+   Licence: https://creativecommons.org/licenses/by/4.0/
+   Local file: audio/wildflowers-scott-buckley.mp3
+
 Creator's use terms: https://www.scottbuckley.com.au/library/using-this-music/
 Software/games free-with-credit table: https://www.scottbuckley.com.au/library/licensing/
-Changes: full original track transcoded from source MP3 to 96kbps MP3 for mobile download size. No musical edits. Player repeats at end only while enabled.
-Selected by the app owner on 24 October 2026 after hearing this track.
-No composer endorsement implied. No standalone audio resale, music-streaming redistribution or Content-ID registration. Music remains under its own CC BY 4.0 licence; app code does not change that licence. Video use requires creator credit in YouTube descriptions; automated claims may need release.
+Changes: each track transcoded from the source MP3 to 96 kbps stereo MP3 for mobile download size.
+No musical edits. The playlist moves to the next track at the end while music is enabled.
+No composer endorsement implied. No standalone audio resale, music-streaming redistribution or
+Content-ID registration. Music remains under its own CC BY 4.0 licence; app code does not change
+that licence. Video use requires creator credit in YouTube descriptions; automated claims may need
+a release.
 
-audio/move.mp3 - wooden chess piece set down on a board (the move sound).
-Generated for this app on 29 December 2026 by modal synthesis (damped resonances plus a short noise
-transient and a little wood diffusion), rendered here, not sampled or downloaded from anyone.
-No third-party recording, no licence needed, no attribution required. 0.19 s, mono, 64 kbps MP3, 2.3 KB.
+SOUND EFFECTS (generated for this app, no samples, no third-party recordings, no attribution needed)
+
+audio/move.mp3 - wooden chess piece set down on a board. 0.30 s, mono, 96 kbps MP3, 4.4 KB.
+audio/capture.mp3 - a capture: sharp crack, splinters, wooden body breaking, low boom, metallic
+  shimmer. 0.62 s, mono, 96 kbps MP3, 8.2 KB.
+Both rendered by tools/synth-sfx.py in this repository (damped resonances, noise transients and a
+short diffusion tail, synthesised sample by sample, then encoded with ffmpeg/libmp3lame).
+audio/checkmate.mp3 - the recorded "Checkmate" announcement, made for this app.
+
+FONTS (self-hosted, no third-party font request at runtime)
+
+Cinzel, Manrope, Noto Sans Telugu, Noto Serif Telugu - Google Fonts, SIL Open Font License 1.1.
+Files in fonts/ are the Latin, Latin Extended and Telugu subsets served by the Google Fonts API.
