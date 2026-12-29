@@ -2,6 +2,95 @@
 
 Live: https://svofficials9999-collab.github.io/sv-chess/
 
+## 2.6.2 - the whole board stays visible behind the end panel (cache sv-chess-v65)
+
+- On a short screen the board now shrinks so all 8 ranks stay above the end-of-game panel; the
+  panel and its big New Game button are unchanged. Closing the panel restores the full-width board.
+
+## 2.6.1 - the page reloads itself onto a new build (cache sv-chess-v64)
+
+- When a new version takes over, the open page reloads once by itself instead of leaving the old
+  cached build on screen. Guarded by a session flag, so it cannot loop.
+
+## 2.6.0 - sounds, neon tap, capture blast, melody playlist, premium fonts, end panel (cache sv-chess-v63)
+
+Owner's five instructions plus a sixth (fonts) and a seventh (end-of-game panel), same day.
+
+- **Move sound, rebuilt.** A new recording-free clip synthesised for this app: a short bright contact
+  click, damped wooden body resonances, a low board thump and a touch of felt diffusion. 0.30 s,
+  4.4 KB. Every move plays it, with a tiny random pitch wobble so 40 moves never sound identical.
+- **Capture sound, new and clearly different.** Sharp crack, seven splinters, the wooden body
+  breaking, a low boom and a small metallic shimmer. 0.62 s, 8.2 KB. The old tone stack is kept only
+  as a fallback if the clip cannot be decoded.
+- **Capture blast on screen.** White impact flash, expanding gold shockwave disc, two rings, 26 spark
+  streaks (gold plus a few cyan) and 7 spinning gold shards, plus a short board shake. Replaces the
+  old 18-dot burst.
+- **Neon tap highlight.** Tapping a piece now lights the square in neon cyan (pulsing frame plus an
+  outer bloom), lights the piece itself (a screen-blended copy of the piece behind it, so the halo
+  follows the piece's own outline), and draws the legal moves as glowing cyan dots and rings.
+- **Music: melody tracks instead of the ambient bed.** A four-track playlist by Scott Buckley, all
+  CC-BY 4.0, credited in Settings: Solace (the owner's own choice, kept), In This Moment, Home Was
+  You, Wildflowers. One plays after another; "Next track" in Settings. Files are local, 96 kbps MP3.
+- **Premium fonts, self-hosted.** Cinzel for English display, Manrope for English body, Noto Serif
+  Telugu for Telugu display and Noto Sans Telugu for Telugu body, all Google Fonts (SIL OFL), stored
+  in fonts/ so the app needs no third-party font request. Telugu conjuncts checked (సెట్టింగ్స్,
+  స్వాగతం, స్టార్ట్ render cleanly, no dotted circles).
+- **Board look: 3D depth.** Bevel-lit tiles, a slab frame with thickness, contact shadows under every
+  piece. Settings > Board look switches between "3D depth" (default) and "Flat".
+- **End-of-game panel.** A compact sheet at the bottom on checkmate, resignation, draw, time-out:
+  who won, the reason, a big "Start a new game" button, Rematch and Home, and "View the final board"
+  (or the X) to close it and study the position. The board stays visible above the panel; the
+  in-game New button is unchanged. English and Telugu.
+- Kept: six piece sets and the picker, full-width 2D board with coordinates inside, game logic,
+  Telugu toggle, creator credit, layout, offline cache.
+- Still missing: a true 3D (WebGL) board. The 2.5.2 attempt drew grey ovals and black blocks on the
+  owner's phone and was withdrawn; 2.6.0 ships the CSS depth look instead of a view that cannot be
+  verified on his device.
+
+## 2.5.7 - dead settings rows removed (cache sv-chess-v62)
+
+- Removed the "Lighting" and "Movement" rows from Themes & Settings. Neither changed anything on
+  the 2D board, so they were dead controls.
+- "3D environment" stays: it still changes the page background behind the board.
+- No change to the board, the piece sets or the game itself.
+
+## 2.5.6 - settings panel opens again, cache v61
+
+- Fixed Themes & Settings failing to open: the panel built itself and then threw while wiring a
+  handler to the Rendering dropdown that 2.5.4 had removed. It now opens normally.
+
+## 2.5.5 - restore settings, piece sets and the in-game bar, cache v60
+
+- Fixed a syntax error in enhancements.js introduced in 2.5.4 that stopped the whole file from
+  running. On 2.5.4 the site had no Settings screen, no piece-set picker, no in-game
+  Pause / Fullscreen / Settings bar and no save-and-resume. All of it works again.
+- The board was never affected, because the board is drawn by the main page.
+
+## 2.5.4 - 3D removed from the product, cache v59
+
+- The board is forced to the flat 2D view on every device, whatever was saved before.
+- The Rendering / 3D choice is deleted from Settings, not hidden. Until the 3D board can draw the
+  pieces properly, there is nothing to choose.
+- royal3d.js is no longer loaded at all and is out of the offline cache list.
+- Six piece sets, the picker, the artwork, the Telugu labels, sound and layout are unchanged.
+
+## 2.5.3 - 2D board is the default, cache v57
+
+- Reverted the 2.5.2 3D changes: the 3D board drew two large black and grey rectangles on phones.
+- The flat 2D board is now the default on every device, full width with the coordinates inside the
+  playing area.
+
+## 2.5.2 - 3D board attempt (withdrawn)
+
+- Tried a 3D board view. It drew the pieces as flat grey ovals on phones and was withdrawn in
+  2.5.3. Do not re-enable until the 3D piece rendering is fixed and tested on a phone.
+
+## 2.5.1 - pieces no longer drawn twice, cache v54
+
+- Fixed pieces being drawn twice on the same square, which doubled the shadows and made the board
+  look muddy.
+- Tapping a square now clears the previous piece image before drawing the new one.
+
 ## 2.5.0 - six selectable piece sets, rebuilt artwork (cache sv-chess-v53)
 
 - All pieces rebuilt from scratch as new photorealistic 3D renders: polished metal with real
