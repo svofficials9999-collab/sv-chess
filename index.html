@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>ROYAL CHESS</title>
-<meta name="app-version" content="2.9.2">
+<meta name="app-version" content="2.10.0">
 <meta name="theme-color" content="#191307">
 <meta name="description" content="ROYAL CHESS - a luxury free chess game. Play 2 players on one phone or against the computer at 5 levels up to Expert. English + Telugu. Created by D. Srinivas.">
 <meta property="og:title" content="ROYAL CHESS - Free Luxury Chess">
@@ -23,6 +23,7 @@ body{background:radial-gradient(circle at 20% 0,#3d2f10 0,#191307 55%,#0d0a05 10
 @keyframes sh{to{background-position:300% 0}}
 .top{display:flex;align-items:center;gap:8px;position:sticky;top:0;z-index:20;padding:8px 10px;background:#191307ee;backdrop-filter:blur(8px);border-bottom:1px solid #4a3d1c}
 .top .t{flex:1;font-weight:800;font-size:17px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.brand{width:30px;height:30px;flex:0 0 auto;border-radius:9px;object-fit:cover;background:#120e06;border:1.5px solid #e6c25a99;box-shadow:0 0 10px #e6c25a55;display:block}
 .ib{border:1.5px solid #6b5a2a;background:#241c0c;color:#fff;border-radius:12px;min-width:40px;height:40px;font-size:15px;font-weight:700;padding:0 10px;box-shadow:0 0 10px #e6c25a33;font-family:inherit}
 .ib:active,.btn:active,.card:active{box-shadow:inset 0 0 12px #000a,0 0 6px #c9a22788;transform:scale(.97)}
 .ib.on{background:#1a1408;border-color:#ffd600;box-shadow:0 0 12px #ffd60066}
@@ -351,6 +352,7 @@ html[lang=te] h1.app{font-size:24px}
     <path d="M 12.5,30 C 18,27 27,27 32.5,30 M 12.5,33.5 C 18,30.5 27,30.5 32.5,33.5 M 12.5,37 C 18,34 27,34 32.5,37" style="fill:none; stroke:#ffffff;"/>
   </g></symbol></svg>
 <div class="top">
+  <img class="brand" id="brandmark" src="icon-future-192.png" width="30" height="30" alt="ROYAL CHESS">
   <button class="ib" id="backbtn" aria-label="Back">&#8592;</button>
   <div class="t"><span id="apptitle">ROYAL CHESS</span><span class="mode-chip" id="modechip" style="display:none"></span></div>
   <button class="ib" id="soundbtn" aria-label="Sound">&#128266;</button>
@@ -361,7 +363,7 @@ html[lang=te] h1.app{font-size:24px}
 <!-- HOME -->
 <section id="scr-home">
   <div class="hero">
-    <img src="assets/royal-horse.webp" alt="Golden horse chess knight">
+    <img src="icon-future-192.png" alt="ROYAL CHESS golden knight">
     <div>
       <h1 class="app neon" data-i18n="appname">SV CHESS MASTER</h1>
       <div class="st" data-i18n="tagline">World class chess, free for everyone</div>
@@ -557,7 +559,7 @@ let CUR='home';
 function show(id,push=true){
   SCREENS.forEach(s=>{const el=document.getElementById('scr-'+s);if(el)el.style.display=s===id?'':'none'});
   CUR=id;
-  document.getElementById('backbtn').style.visibility=id==='home'?'hidden':'visible';
+  document.getElementById('backbtn').style.display=id==='home'?'none':'';
   document.getElementById('modechip').style.display=id==='game'?'':'none';
   if(push){try{history.pushState({scr:id},'')}catch(e){}}
   if(typeof G!=='undefined'&&G&&G.mode!=='net'&&id!=='game')G.paused=true;
