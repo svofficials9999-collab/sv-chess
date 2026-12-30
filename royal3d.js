@@ -55,7 +55,11 @@
   function parsePieces(buf) {
     var dv = new DataView(buf);
     if (dv.byteLength < 12 || dv.getUint8(0) !== 82 || dv.getUint8(1) !== 86 || dv.getUint8(2) !== 51 || dv.getUint8(3) !== 80) return null;
-    var o = 6, n = dv.getUint16(4, true), out = {};
+    /* header: magic(4) + uint16 version + uint16 piece count, then the pieces.
+       reading the count from offset 4 (the version field) parsed nothing, so the
+       app silently fell back to the hand-modelled pieces. */
+    if (dv.getUint16(4, true) !== 1) return null;
+    var o = 8, n = dv.getUint16(6, true), out = {};
     for (var k = 0; k < n; k++) {
       var t = String.fromCharCode(dv.getUint8(o)); o += 2;
       var nv = dv.getUint32(o, true); o += 4;
