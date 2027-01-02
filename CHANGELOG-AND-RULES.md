@@ -2,6 +2,30 @@
 
 Live: https://svofficials9999-collab.github.io/sv-chess/
 
+## 2.11.0 - a result is only chess.js's verdict on the board, and an illegal tap now says why (cache sv-chess-v79)
+
+Owner reported the app calling checkmate in a position that was only check, and then asked why his king
+could not take the knight next to it. Rules, look, layout and features are unchanged.
+
+- **Where the verdict comes from.** The final result used to be read off one long-lived chess.js instance,
+  and that same instance was rewritten on every screen refresh by the save routine (`pgn()` undoes and
+  replays every move on the instance it runs on). A final result is now taken from a brand-new chess.js
+  instance built from the FEN of the position on the screen, so a check cannot be announced as a
+  checkmate. Checked in the app and against 4,000 generated check positions and 1,193 positions from 16
+  played games: no disagreement with an independent rules engine.
+- **Saving is read-only.** `rcSave` builds the PGN on a copy; the live game is never touched by a save.
+  A finished game is no longer restored as a dead board on reopen.
+- **No hand-written engine.** The negamax fallback is deleted; Stockfish is the only engine that plays for
+  the computer, and a failed worker is restarted once instead of being replaced by hand-written moves.
+  Levels stay Stockfish's own settings (skill level, UCI_Elo where it applies, movetime per level).
+- **Illegal move explained, one line.** Tapping a square the selected piece cannot go to now says why, in
+  Telugu or English, from chess.js's own answers: the piece is pinned, the king would be in check, that
+  square or that piece is defended, another piece is in the way, not that piece's pattern, or castling is
+  not possible now.
+- Verified on the live build at 360 px: the reported FEN reports check with Kc2 as the only move, a true
+  back-rank mate is mate, a stalemate is a draw, an illegal king capture shows the Telugu line, and a full
+  game against the computer ended only on a real mate.
+
 ## 2.6.1 - the page reloads itself onto a new build (cache sv-chess-v64)
 
 - When a new version takes over, the open page reloads once by itself instead of leaving the old
