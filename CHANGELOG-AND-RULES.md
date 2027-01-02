@@ -2,6 +2,23 @@
 
 Live: https://svofficials9999-collab.github.io/sv-chess/
 
+## 2.11.2 - starting a game always clears the result panel (cache sv-chess-v81)
+
+- `newGame` closes the result panel and removes any celebration layer, so a new game can never open
+  under the previous game's panel.
+
+## 2.11.1 - the result panel is opaque on every ending (cache sv-chess-v80)
+
+- Owner saw the end panel drawn behind the game's own buttons and hint line. Cause: `#gameover .gopanel`
+  set size, radius and border but no background, so the sheet painted nothing and the controls showed
+  through, and `#gameover`'s backdrop was almost clear at the top. The panel now paints the app's own
+  panel gradient and the backdrop dims properly. Same sheet, same buttons, same wording.
+- Checked at 360 px with the panel open on mate, stalemate, resignation, timeout and a game ended from a
+  loaded position: the controls are covered on every one.
+- Celebration: only one confetti layer exists at a time and a new game removes it, so particles can no
+  longer fall over the next game or over an illegal-move message. Confetti still fires only from a real
+  game end.
+
 ## 2.11.0 - a result is only chess.js's verdict on the board, and an illegal tap now says why (cache sv-chess-v79)
 
 Owner reported the app calling checkmate in a position that was only check, and then asked why his king
