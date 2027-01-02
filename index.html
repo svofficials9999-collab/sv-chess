@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>ROYAL CHESS</title>
-<meta name="app-version" content="2.10.2">
+<meta name="app-version" content="2.11.0">
 <meta name="theme-color" content="#191307">
 <meta name="description" content="ROYAL CHESS - a luxury free chess game. Play 2 players on one phone or against the computer at 5 levels up to Expert. English + Telugu. Created by D. Srinivas.">
 <meta property="og:title" content="ROYAL CHESS - Free Luxury Chess">
@@ -489,7 +489,7 @@ html[lang=te] h1.app{font-size:24px}
   <div class="me-ring"><img src="assets/me.jpg" alt="D. Srinivas"></div>
   <div class="creator" data-i18n="created">Created by D. Srinivas</div>
   <img class="alogo" src="assets/logo.png" alt="SV PRIME">
-  <p class="small" style="text-align:center">ROYAL CHESS <span data-i18n="ver">version</span> 2.7.0</p>
+  <p class="small" style="text-align:center">ROYAL CHESS <span data-i18n="ver">version</span> 2.11.0</p>
   <span class="lbl" data-i18n="suggest">Suggestion box</span>
   <p class="small" data-i18n="suggest_d">Only the creator can change this app. Have an idea? Send it here:</p>
   <button class="btn" id="suggestbtn">&#9993; <span data-i18n="suggest_btn">Send a suggestion</span></button>
@@ -685,7 +685,7 @@ function announceCheckmate(){
 }
 
 
-/* ============ engine (Stockfish worker + offline fallback) ============ */
+/* ============ engine: Stockfish only (vendored, GPL). This app contains no hand-written chess engine. ============ */
 const LEVELS=[
  {n:'Beginner',elo:1350,mt:250},{n:'Easy',elo:1500,mt:400},{n:'Medium',elo:1800,mt:800},
  {n:'Hard',elo:2200,mt:1600},{n:'Expert',elo:2850,mt:3000}];
@@ -704,6 +704,12 @@ function initEngine(){
     engineSend('uci');
   }catch(e){engineOffline=true;engineReady=true}
 }
+/* the worker died or never answered: start a fresh one instead of guessing moves */
+function restartEngine(){
+  try{engine&&engine.terminate()}catch(e){}
+  engine=null;engineBusy=false;pendingBest=null;engineReady=false;engineOffline=false;
+  initEngine();
+}
 let pendingBest=null;
 function setLevel(lv){
   const L=LEVELS[lv-1];
@@ -716,37 +722,11 @@ function setLevel(lv){
 const engineQueue=[];let engineBusy=false;
 function engineBestMove(fen,lv,cb){engineQueue.push({fen,lv,cb});drainEngine()}
 function drainEngine(){if(engineBusy||!engineQueue.length)return;engineBusy=true;const job=engineQueue.shift(),L=LEVELS[job.lv-1];let settled=false,timer=null;
- const finish=bm=>{if(settled)return;settled=true;clearTimeout(timer);engineBusy=false;job.cb(bm||fallbackBest(job.fen,job.lv));drainEngine()};
+ const finish=bm=>{if(settled)return;settled=true;clearTimeout(timer);engineBusy=false;job.cb(bm||null);drainEngine()};
  const fail=()=>{engineOffline=true;try{engine?.terminate()}catch(e){}pendingBest=null;finish(null)};
  const go=()=>{if(engineOffline||!engine){timer=setTimeout(()=>finish(null),20);return}setLevel(job.lv);pendingBest=finish;engineSend('position fen '+job.fen);engineSend('go movetime '+L.mt);timer=setTimeout(fail,L.mt+7000)};
  if(engineReady||engineOffline)go();else{let n=0;const wait=setInterval(()=>{if(engineReady||engineOffline){clearInterval(wait);go()}else if(++n>60){clearInterval(wait);fail()}},100)}
 }
-/* emergency offline engine: negamax, material + piece-square, only if the Stockfish worker cannot load */
-const FVAL={p:100,n:320,b:330,r:500,q:900,k:0};
-function fallbackBest(fen,lv){
-  const c=new Chess(fen);
-  const depth=[1,1,2,3,4][lv-1]||2;
-  const ev=b=>{let s=0;for(const sq in b){const p=b[sq];if(!p)continue;s+=(FVAL[p.type]||0)*(p.color==='w'?1:-1)}return s};
-  const boardOf=()=>{const o={};for(const r of c.board())for(const p of r)if(p)o[p.square]=p;return o};
-  const neg=(d,alpha,beta,ply)=>{
-    if(d===0||c.isGameOver()){
-      if(c.isCheckmate())return -99999+ply;
-      if(c.isDraw()||c.isStalemate())return 0;
-      return ev(boardOf())*(c.turn()==='w'?1:-1);
-    }
-    let best=-1e9;
-    const ms=c.moves({verbose:true});
-    ms.sort((a,b)=>((b.captured?FVAL[b.captured]:0)-(a.captured?FVAL[a.captured]:0)));
-    for(const m of ms){c.move(m);const v=-neg(d-1,-beta,-alpha,ply+1);c.undo();if(v>best)best=v;if(best>alpha)alpha=best;if(alpha>=beta)break}
-    return best;
-  };
-  const ms=c.moves({verbose:true});
-  if(!ms.length)return null;
-  let best=ms[0],bv=-1e9;
-  for(const m of ms){c.move(m);const v=-neg(depth-1,-1e9,1e9,1);c.undo();const jit=lv<=3?Math.random()*80:0;if(v+jit>bv){bv=v+jit;best=m}}
-  return best.from+best.to+(best.promotion||'');
-}
-
 /* ============ game state ============ */
 let netDrawPending=false;
 let G=null,SEL=null,LEGAL=[],PENDING_PROMO=null,THINKING=false;
@@ -942,11 +922,60 @@ function tapSquare(id){
   if(SEL){
     const mv=LEGAL.find(m=>m.to===id);
     if(mv){attempt(SEL,id);return}
+    if(!(piece&&piece.color===G.chess.turn())){const whyFrom=SEL;SEL=null;LEGAL=[];render();explainIllegal(whyFrom,id);return}
   }
   if(piece&&piece.color===G.chess.turn()){SEL=id;LEGAL=G.chess.moves({square:id,verbose:true});render();sfx('btn')}
   else{SEL=null;LEGAL=[];render()}
 }
 window.__rvTap=tapSquare;
+/* one short line telling him why a move is illegal. Every answer is chess.js's own:
+   its legal list, its attack map, and its pseudo-legal list (a copy with our king taken off
+   the board makes chess.js return every move the piece could make, ignoring our own check). */
+const PIECE_TE={p:'సిపాయి',n:'గుర్రం',b:'ఏనుగు',r:'రూక్',q:'రాణి',k:'రాజు'};
+const PIECE_EN={p:'pawn',n:'knight',b:'bishop',r:'rook',q:'queen',k:'king'};
+function pieceName(type){return (LANG==='te'?PIECE_TE:PIECE_EN)[type]||type}
+function rayBlocked(from,to){
+  const f1=from.charCodeAt(0)-97,r1=+from[1]-1,f2=to.charCodeAt(0)-97,r2=+to[1]-1;
+  const df=f2-f1,dr=r2-r1;
+  if(!(df===0||dr===0||Math.abs(df)===Math.abs(dr)))return false;
+  if(df===0&&dr===0)return false;
+  const sf=Math.sign(df),sr=Math.sign(dr);
+  let f=f1+sf,r=r1+sr,guard=0;
+  while((f!==f2||r!==r2)&&guard++<8){
+    if(G.chess.get(String.fromCharCode(97+f)+(r+1)))return true;
+    f+=sf;r+=sr;
+  }
+  return false;
+}
+function explainIllegal(from,to){
+  try{
+    const c=G.chess,piece=c.get(from);
+    if(!piece)return;
+    const mine=piece.color,them=mine==='w'?'b':'w';
+    const target=c.get(to);
+    const nm=pieceName(piece.type);
+    let msg='';
+    if(piece.type==='k'){
+      const kFrom=from;
+      const probe=new Chess(c.fen());probe.remove(kFrom);
+      const squareAttacked=probe.isAttacked(to,them);
+      const castle=(kFrom[0]==='e'&&(to[0]==='g'||to[0]==='c')&&+to[1]===+kFrom[1]);
+      if(castle)msg=t('why_castle');
+      else if(squareAttacked)msg=target?t('why_king_take').replace('{p}',pieceName(target.type)):t('why_king_square');
+      else if(c.inCheck())msg=t('why_in_check');
+      else msg=t('why_king_pattern');
+    }else{
+      const probe=new Chess(c.fen());
+      const kk=kingSq(mine);
+      if(kk)probe.remove(kk);
+      const fitsPiece=kk?probe.moves({square:from,verbose:true}).some(m=>m.to===to):false;
+      if(fitsPiece)msg=c.inCheck()?t('why_in_check'):t('why_pinned');
+      else if(rayBlocked(from,to))msg=t('why_blocked');
+      else msg=t('why_pattern').replace('{p}',nm);
+    }
+    if(msg){renderStatus(msg);setTimeout(()=>{if(G&&!G.over)renderStatus()},2800)}
+  }catch(e){}
+}
 function attempt(from,to){
   const piece=G.chess.get(from);
   if(piece&&piece.type==='p'&&((piece.color==='w'&&to[1]==='8')||(piece.color==='b'&&to[1]==='1'))){
@@ -1034,7 +1063,15 @@ function maybeEngine(){
     THINKING=false;
     document.getElementById('think').style.display='none';
     if(game!==G||G.over)return;
-    if(!bm||bm==='(none)')return;
+    if(!bm||bm==='(none)'){
+      if(!game.engineRetried){game.engineRetried=true;restartEngine();maybeEngine();return}
+      const legal=G.chess.moves({verbose:true});
+      if(!legal.length)return;
+      renderStatus(t('engine_lost'));
+      const pick=legal[0];let m2=null;
+      try{m2=G.chess.move({from:pick.from,to:pick.to,promotion:pick.promotion||'q'})}catch(e){return}
+      afterMove(m2);return;
+    }
     let mv=null;
     try{mv=G.chess.move({from:bm.slice(0,2),to:bm.slice(2,4),promotion:bm[4]||'q'})}catch(e){return}
     afterMove(mv);
@@ -1063,13 +1100,22 @@ function flagFall(side){
 
 /* ============ end of game ============ */
 function claimableDraw(){return G&&!G.over&&(G.chess.isThreefoldRepetition()||G.chess.isDrawByFiftyMoves())}
+/* chess.js is the only judge. A final result is never read off the long-lived live board:
+   the position that is on the screen is loaded into a brand-new chess.js instance and the
+   verdict comes from that. If the live board's internal bookkeeping has drifted, the fresh
+   instance decides from the real position, so a check can never be announced as a checkmate. */
 function endCheck(){
-  const c=G.chess;
-  if(c.isCheckmate()){const winner=c.turn()==='w'?'b':'w';finishGame(winner,t('checkmate'));return true}
-  if(c.isStalemate()){finishGame('draw',t('stalemate'));return true}
-  if(c.isInsufficientMaterial()){finishGame('draw',t('insufficient'));return true}
-  const hm=+c.fen().split(' ')[4];
-  if(hm>=150){finishGame('draw',t('seventyfive'));return true}
+  const live=G.chess;
+  const lhm=+live.fen().split(' ')[4];
+  const terminal=live.isCheckmate()||live.isStalemate()||live.isInsufficientMaterial()||lhm>=150||POSCOUNT>=5;
+  if(!terminal)return false;
+  let v=null;
+  try{v=new Chess(live.fen())}catch(e){v=null}
+  if(!v)return false;
+  if(v.isCheckmate()){const winner=v.turn()==='w'?'b':'w';finishGame(winner,t('checkmate'));return true}
+  if(v.isStalemate()){finishGame('draw',t('stalemate'));return true}
+  if(v.isInsufficientMaterial()){finishGame('draw',t('insufficient'));return true}
+  if(+v.fen().split(' ')[4]>=150){finishGame('draw',t('seventyfive'));return true}
   if(POSCOUNT>=5){finishGame('draw',t('fivefold'));return true}
   return false;
 }
@@ -1208,6 +1254,15 @@ I18N.en.new_game='\u25B6 Start a new game';I18N.te.new_game='\u25B6 \u0C15\u0C4A
 I18N.en.view_board='View the final board';I18N.te.view_board='\u0C1A\u0C3F\u0C35\u0C30\u0C3F \u0C2C\u0C4B\u0C30\u0C4D\u0C21\u0C41 \u0C1A\u0C42\u0C21\u0C02\u0C21\u0C3F';
 I18N.en.close='Close';I18N.te.close='\u0C2E\u0C42\u0C38\u0C3F\u0C35\u0C47\u0C2F\u0C3F';
 I18N.en.you='You';I18N.te.you='\u0C2E\u0C40\u0C30\u0C41';
+I18N.en.why_pattern='The {p} does not move like that.';I18N.te.why_pattern='{p} అలా కదలదు.';
+I18N.en.why_king_pattern='The king moves one square only.';I18N.te.why_king_pattern='రాజు ఒక్క గడి మాత్రమే కదలగలరు.';
+I18N.en.why_king_take='That {p} is defended - your king would be in check.';I18N.te.why_king_take='ఆ {p} రక్షణలో ఉంది - రాజు కొడితే చెక్‌లో పడతారు.';
+I18N.en.why_king_square='That square is attacked - your king would be in check.';I18N.te.why_king_square='ఆ గడి ప్రత్యర్థి కాయి దాడిలో ఉంది - రాజు అక్కడికి వెళ్తే చెక్‌లో పడతారు.';
+I18N.en.why_in_check='Your king is in check - this move does not stop it.';I18N.te.why_in_check='రాజు చెక్‌లో ఉన్నారు - ఈ కదలిక ఆ చెక్ తప్పించదు.';
+I18N.en.why_pinned='This piece cannot move - your king would be in check.';I18N.te.why_pinned='ఈ కాయి కదిలితే మీ రాజు చెక్‌లో పడతారు.';
+I18N.en.why_blocked='Another piece is in the way.';I18N.te.why_blocked='దారిలో మరో కాయి ఉంది.';
+I18N.en.why_castle='Castling is not possible now - the squares between must be empty and the king may not cross an attacked square.';I18N.te.why_castle='ఇప్పుడు కాస్లింగ్ సాధ్యం కాదు - మధ్య గడులు ఖాళీగా ఉండాలి, రాజు దాడి ఉన్న గడి దాటకూడదు.';
+I18N.en.engine_lost='Engine did not answer - playing a legal move.';I18N.te.engine_lost='ఇంజిన్ సమాధానం ఇవ్వలేదు - ఒక చట్టబద్ధ కదలిక ఆడుతోంది.';
 
 /* ============ guide ============ */
 function prow(p,en,te){return '<div class="piece-row">'+pieceImg('w'+p)+'<div>'+(LANG==='te'?te:en)+'</div></div>'}
